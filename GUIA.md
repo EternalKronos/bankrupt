@@ -1,5 +1,7 @@
 # Cómo se hace el juego de cada día
 
+Esto es el manual del juego diario. Para cambiar la app en general (pestañas, racha, banco, parches) y para saber por qué las cosas son como son, **[PROYECTO.md](PROYECTO.md)**.
+
 Cada día a las 00:00 (hora de Madrid) BankRupt estrena un juego. Quien lea esto tiene que diseñarlo, modelarlo, programarlo, probarlo y publicarlo sin ayuda. No hay prisa: es mejor un juego cuidado que uno rápido.
 
 ## Qué quiere el jugador
@@ -9,6 +11,7 @@ Cada día a las 00:00 (hora de Madrid) BankRupt estrena un juego. Quien lea esto
 - **Temas para todo el mundo.** No elegir temas por lo que se sepa de sus gustos. Sin alcohol, tabaco, drogas, sexo ni violencia real. Nada de marcas, personajes ni obras ajenas.
 - **Formas reales y detalle.** Cada cosa con su forma de verdad (bisagras, tornillos, costuras, juntas, molduras), no cubos y cilindros. Que uno se quede mirando y descubra cosas: un reloj que da la hora de verdad, vapor en el café, un gato en el tejado. Sin que agobie: el sitio donde se juega tiene que leerse a la primera en un móvil.
 - **Nocturno, luminoso, casino, interactivo**, con animaciones trabajadas y sonido.
+- **Que se entienda lo que pasa.** El momento en que se decide el dinero no puede ir deprisa: cada golpe por separado, con su pausa, señalando dónde ha caído y dejando marca.
 - **Textos naturales y cortos**, en español de España, sin chistes forzados, sin explicar de más, sin porcentajes de devolución. Nada que suene a anuncio.
 - **Se aprende jugando**: partida guiada (`g.guia`), jamás tarjetas de instrucciones.
 
@@ -23,7 +26,7 @@ Cada día a las 00:00 (hora de Madrid) BankRupt estrena un juego. Quien lea esto
 7. **Probar** con `tools/prueba.py` en 390×760 y 1280×760: portada, apostar, ganar, perder, arruinarse, la partida guiada entera y volver atrás a mitad. Mirar las fotos con ojo crítico y corregir lo que chirríe. Repetir hasta que esté al nivel de La gota.
 8. **Cartel**: `python3 tools/cartel.py ID`.
 9. **Apuntarlo** en `juego/dias.js` (fecha y ficha) y en JUEGOS.md. Subir `v` en `juego/version.js` con una nota que no destripe el juego.
-10. **Publicar**: `python3 tools/construir.py parche`, `git add -A`, commit y `git push` a `main`. Esperar unos minutos y comprobar que `canal.json` y `vN.json` responden en raw.githubusercontent.com y que el sha256 coincide.
+10. **Publicar**: `python3 tools/construir.py parche`, `git add -A`, commit y `git push` a `main`. Antes del commit, `python3 tools/paquete.py /tmp` (tiene que acabar en «Paquete correcto»); después del push, `python3 tools/verifica.py`, que espera a GitHub y comprueba archivo por archivo.
 
 Si no da tiempo a algo tan bueno como debería, se recorta la idea, no el acabado. Si algo falla y no se llega, no publicar a medias: la app repetirá uno de los juegos anteriores. No tocar `android/` ni lo que hay en `canal/` a mano. **El jugador no quiere volver a instalar la app**: todo lo que cambie tiene que ir en un parche. Si algo parece necesitar una app nueva, buscar cómo hacerlo desde `juego/`; si no hay manera, dejarlo apuntado y no hacerlo.
 

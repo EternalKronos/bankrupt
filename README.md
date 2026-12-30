@@ -2,7 +2,7 @@
 
 Un juego de apuestas distinto cada día, con monedas ficticias.
 
-`juego/` es el juego, `android/` la app, `canal/` lo que la app consulta para actualizarse y `tools/` las herramientas. **[GUIA.md](GUIA.md)** explica cómo se hace y se publica un juego nuevo; **[JUEGOS.md](JUEGOS.md)** lleva la cuenta de los que han salido y de lo aprendido.
+`juego/` es el juego, `android/` la app, `canal/` lo que la app consulta para actualizarse y `tools/` las herramientas. **[PROYECTO.md](PROYECTO.md)** es lo primero que hay que leer para seguir trabajando: cómo está todo, por qué y qué queda. **[GUIA.md](GUIA.md)** explica cómo se hace y se publica un juego nuevo; **[JUEGOS.md](JUEGOS.md)** lleva la cuenta de los que han salido y de lo aprendido.
 
 **Parche:** cambiar lo que haga falta en `juego/`, subir número y notas en `juego/version.js`, `python3 tools/construir.py parche` y subir los cambios. La app descarga solo los archivos nuevos.
 

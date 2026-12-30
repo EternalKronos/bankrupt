@@ -12,6 +12,9 @@
 - Un juego que dependía de la habilidad (Horizonte, un agujero negro) no gustó: la base tiene que ser la apuesta. Tampoco los temas escogidos por sus aficiones.
 - Dominó y Pararrayos gustaron como juego, pero su aspecto era «un conjunto de figuras geométricas». Se remodelaron en la versión 2.
 - Las tarjetas de instrucciones no le gustan. Partida guiada.
+- **Primera nota de verdad: Pararrayos, un 6.** Le sabe a poca novedad porque el esquema es el del Dominó (poner fichas y luego cobrar o seguir), aunque el sitio sea otro. Cambiar el decorado no basta: tiene que cambiar *cómo se apuesta y qué se espera*. Y va demasiado deprisa: no le da tiempo a ver dónde cae cada rayo. El momento en que se decide el dinero se enseña con calma: un golpe detrás de otro, con pausa entre ellos, la cámara o la luz señalando el sitio y una marca que se quede puesta.
+- El primer fuego de la racha era ruido coloreado y se notaba. Fuego, agua, humo o tela: simulados o renderizados, no improvisados con un sombreador. En la interfaz, dibujo animado bien hecho.
+- En su móvil Pararrayos va fluido (17 ms por imagen), así que hay margen para ese nivel de detalle.
 
 ## Dónde están las notas
 
