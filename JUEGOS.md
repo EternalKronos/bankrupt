@@ -15,7 +15,7 @@
 
 ## Dónde están las notas
 
-Pendiente de crear el formulario. Mientras tanto se guardan en su móvil y saldrán solas cuando `window.NOTAS` tenga dirección.
+El formulario «Notas de BankRupt» está creado pero falta publicarlo. Mientras tanto se guardan en su móvil y saldrán solas cuando `window.NOTAS` tenga dirección.
 
 ## Ideas guardadas (sin usar)
 
