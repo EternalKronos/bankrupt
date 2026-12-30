@@ -54,6 +54,15 @@ La receta que funciona: **escenario = foto de Blender (Cycles) con luz de verdad
 - Primero una prueba pequeña (800 px, 24 muestras). El render bueno: unos 2400 px de ancho y 60–100 muestras, 10–30 minutos; lanzarlo en segundo plano y seguir programando.
 - Presupuesto por juego: unos 2 MB de archivos, menos de 400.000 triángulos a la vista y pocos materiales distintos.
 
+## La racha
+
+Pestaña «Racha» (antes «Días»). La primera partida acabada de cada día, de verdad y no de práctica, enciende el fuego y suma un día; si se salta uno, vuelve a cero. No hace falta tocar nada al hacer un juego nuevo: basta con que llame a `api.done` una vez por jugada.
+
+- Las cuentas están en `Rules.F` (`juego/rules.js`): colores por días (`TONOS`), cofres (`COFRES`) y `suma`, que apunta el día. Se guarda en `S.r`; las monedas de cofres de hoy, en `S.x`.
+- La sala es `juego/racha.js`, con dos fotos de `tools/modelos/racha.py`: `racha_fondo.webp` (luna y faroles) y `racha_luz.webp` (solo la luz del fuego, en blanco). El sombreador las suma y le da color a la segunda, así que un color nuevo solo pide una línea en `TONOS`. Sirve de receta para cualquier sitio donde la luz tenga que cambiar de color.
+- Las llamas pequeñas salen de `UI.fuego(día)`.
+- Un cofre se abre cuando el jugador quiere y no caduca, aunque la racha se apague. Sus monedas valen para el día en que lo abre.
+
 ## Notas
 
-Las pone el jugador en la app, del 1 al 10 y con comentario. Llegan al formulario de Google que hay en `window.NOTAS` de `juego/dias.js`; las respuestas están en una hoja de cálculo del Drive del jugador (nombre en JUEGOS.md). Cada fila lleva un JSON: `d` día, `g` juego, `n` nota, `t` comentario, `k` jugadas, `fin` dinero final, `mejor` mejor jugada, `ms` milisegundos por imagen en su móvil (por encima de 25 va a tirones: aligerar), `px` resolución. Si hay dos del mismo día, vale la última. El repositorio es público: no copiar aquí sus comentarios, solo conclusiones.
+Las pone el jugador en la app, del 1 al 10 y con comentario. Llegan al formulario de Google que hay en `window.NOTAS` de `juego/dias.js`; las respuestas están en una hoja de cálculo del Drive del jugador (nombre en JUEGOS.md). Cada fila lleva un JSON: `d` día, `g` juego, `n` nota, `t` comentario, `k` jugadas, `fin` dinero final, `cofres` monedas que ese día salieron de cofres (no son mérito del juego), `mejor` mejor jugada, `ms` milisegundos por imagen en su móvil (por encima de 25 va a tirones: aligerar), `px` resolución. Si hay dos del mismo día, vale la última. El repositorio es público: no copiar aquí sus comentarios, solo conclusiones.

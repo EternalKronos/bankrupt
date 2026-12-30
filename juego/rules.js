@@ -47,6 +47,19 @@ const Rules = (() => {
     /* otra jarra: cuanto cuesta y con que riesgo se viene abajo la torre. null si no compensa */
     otra(t, was, bets, pays, n, rnd = Math.random) { const q = G.CAE[n]; if (!q) return null; const now = Object.keys(bets).reduce((a, k) => a + (was[k] >= 1 ? bets[k] * pays[k] : 0), 0), o = G.odds(t, was, n, 4000, rnd), then = Object.keys(bets).reduce((a, k) => a + bets[k] * pays[k] * o[k], 0), g = (1 - q) * then - now, cost = Math.ceil(g / .95), hit = Object.keys(bets).reduce((a, k) => a * (was[k] >= 1 ? 1 : 1 - o[k]), 1); return g > 0 && cost >= 1 && 1 - hit > .03 ? { cost, q, p: (1 - hit) * (1 - q), max: Object.keys(bets).reduce((a, k) => a + bets[k] * pays[k], 0) } : null; }
   };
-  return { D, P, G };
+  /* RACHA: un día por cada día con alguna partida acabada. Si se salta uno, vuelve a cero. Los cofres sin abrir no se pierden.
+     r = { n: días, d: último día, ini: primer día de esta racha, max: récord, v: último día que se ha visto encender, pend: [{ n, m }] } */
+  const F = {
+    TONOS: [[1, 'rojo', '#7a0d08', '#ff3b1f', '#ffbf6e'], [3, 'naranja', '#a32a05', '#ff7a1a', '#ffe6a0'], [7, 'dorado', '#a85a00', '#ffb81f', '#fff6c8'], [14, 'verde', '#0b5a2a', '#35d66b', '#e6ffc9'], [30, 'azul', '#0d2a9a', '#2f8bff', '#d5f4ff'], [60, 'violeta', '#3d0f8f', '#9a4dff', '#f0dcff'], [100, 'rosa', '#8f0d55', '#ff4fa3', '#ffe0ee'], [200, 'blanco', '#4d628a', '#c4daff', '#ffffff'], [365, 'de todos los colores', '#7a1fd0', '#ff5a8a', '#fff6d8']].map(([d, n, a, b, c], i) => ({ i, d, n, a, b, c })),
+    COFRES: [[3, 150], [5, 250], [7, 500], [10, 750], [14, 1000], [21, 2000], [30, 3000], [45, 4000], [60, 5000], [80, 7500], [100, 10000], [150, 15000], [200, 20000], [300, 30000], [365, 50000]],
+    tono: n => [...F.TONOS].reverse().find(t => n >= t.d) || F.TONOS[0], premio: n => { const c = F.COFRES.find(q => q[0] == n); return c ? c[1] : n > 365 && n % 100 == 0 ? 25000 : 0; }, clase: m => m < 1000 ? 'bronce' : m < 10000 ? 'plata' : 'oro',
+    dist: (a, b) => { const f = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; }; return Math.round(f(b) - f(a)); },
+    /* hay = 'hoy' ya encendida, 'ascuas' falta jugar hoy, 'nada' apagada */
+    ver: (r, hoy) => { const k = r.d ? F.dist(r.d, hoy) : 9; return k <= 0 ? { hay: 'hoy', n: r.n } : k == 1 ? { hay: 'ascuas', n: r.n } : { hay: 'nada', n: 0 }; },
+    /* apunta un día jugado; devuelve true si es nuevo */
+    suma(r, dia) { const k = r.d ? F.dist(r.d, dia) : 9; if (k <= 0) return false; if (k > 1) { r.n = 0; r.ini = dia; } r.n++; r.d = dia; r.max = Math.max(r.max || 0, r.n); const m = F.premio(r.n); if (m) r.pend.push({ n: r.n, m }); return true; },
+    nueva: () => ({ n: 0, d: '', ini: '', max: 0, v: '', pend: [] })
+  };
+  return { D, P, G, F };
 })();
 if (typeof module != 'undefined') module.exports = Rules;
