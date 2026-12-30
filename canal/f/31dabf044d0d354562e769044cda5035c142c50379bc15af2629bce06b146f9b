@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BankRupt</title>
+<link rel="stylesheet" href="fuentes.css">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="app" data-view="hoy">
+  <canvas id="gl" aria-hidden="true"></canvas><div id="shade"></div>
+  <div id="tags" hidden></div>
+  <header id="top">
+    <button id="back" class="ic" aria-label="Salir del juego"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="logo" aria-label="BankRupt, inicio"><span>Bank</span><span class="r">Rupt</span></button>
+    <nav id="nav" aria-label="Secciones"><button data-v="hoy"><svg viewBox="0 0 24 24"><path d="M5 20V9l7-5 7 5v11h-5v-6h-4v6z"/></svg>Hoy</button><button data-v="banco"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="12" cy="12" r="3.6"/><path d="M12 8.4V6.8M12 17.2v-1.6M8.4 12H6.8M17.2 12h-1.6"/></svg>Banco</button><button data-v="dias"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Días</button><button data-v="juegos"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="9.5" height="14" rx="2" transform="rotate(-7 9 12)"/><path d="M14.6 5.4l4 .9a1.8 1.8 0 0 1 1.3 2.2l-2.3 9.3a1.8 1.8 0 0 1-2.2 1.3l-1.6-.4"/></svg>Juegos</button></nav>
+    <div id="hud"><span id="clock" role="timer"></span><span id="cashw"><small id="mode"></small><output id="cash">0</output></span></div>
+  </header>
+  <main id="page"></main>
+  <div id="val" hidden></div><div id="big" aria-hidden="true"></div>
+  <div id="bust" hidden><div id="word" aria-label="Bancarrota"></div><p id="btxt"></p><div id="bchart"></div><div id="bact"></div></div>
+  <div id="dock" hidden><p id="say" role="status"></p><div id="info" hidden></div><div id="act"></div></div>
+  <div id="guia" aria-live="polite"></div>
+  <p id="toast" role="status"></p><p id="load">BankRupt</p>
+</div>
+<dialog id="sheet"></dialog>
+<script src="three.min.js"></script>
+<script src="version.js"></script><script src="dias.js"></script><script src="rules.js"></script><script src="core.js"></script><script src="ui.js"></script><script src="main.js"></script>
+</body></html>

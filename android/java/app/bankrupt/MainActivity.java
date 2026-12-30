@@ -17,10 +17,10 @@ public class MainActivity extends Activity {
   static final String HOST = "bankrupt.localhost", HOME = "https://" + HOST + "/index.html", INSTALL = "app.bankrupt.INSTALAR";
   WebView web; FrameLayout frame; LinearLayout splash; TextView msg; ProgressBar bar; Updater up; JSONObject channel;
   final Handler ui = new Handler(Looper.getMainLooper()); final ExecutorService io = Executors.newSingleThreadExecutor();
-  volatile File dir; volatile boolean booted, staged; boolean opened; long lastCheck; float top, bottom; int served;
+  final ExecutorService mail = Executors.newSingleThreadExecutor(); volatile boolean booted, staged; boolean opened; long lastCheck; float top, bottom; int served;
 
   @Override protected void onCreate(Bundle b) {
-    super.onCreate(b); up = new Updater(new File(getFilesDir(), "juego"), Config.WEB);
+    super.onCreate(b); up = new Updater(new File(getFilesDir(), "piezas"), Config.WEB, lista()); io.execute(() -> Updater.wipe(new File(getFilesDir(), "juego")));
     Window w = getWindow(); w.setStatusBarColor(0); w.setNavigationBarColor(0);
     if (Build.VERSION.SDK_INT >= 30) { w.setDecorFitsSystemWindows(false); w.getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS; }
     else { w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION); if (Build.VERSION.SDK_INT >= 28) w.getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES; }
@@ -37,6 +37,8 @@ public class MainActivity extends Activity {
     ui.postDelayed(() -> { if (!opened && channel == null) openGame(); }, 2600); ui.postDelayed(() -> { if (!opened) openGame(); }, 15000); check(true);
   }
 
+  JSONObject lista() { try (InputStream in = getAssets().open("www/lista.json")) { ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[8192]; int n; while ((n = in.read(b)) > 0) o.write(b, 0, n); return new JSONObject(o.toString("UTF-8")); } catch (Exception e) { return new JSONObject(); } }
+
   void makeWeb() {
     web = new WebView(this); web.setBackgroundColor(0xFF0A0A0D); web.setOverScrollMode(View.OVER_SCROLL_NEVER); web.setVerticalScrollBarEnabled(false); web.setHapticFeedbackEnabled(false); web.setOnLongClickListener(v -> !(web.getHitTestResult().getType() == WebView.HitTestResult.EDIT_TEXT_TYPE));
     WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100); s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -52,7 +54,7 @@ public class MainActivity extends Activity {
 
   WebResourceResponse serve(String path) {
     String p = path == null || path.equals("/") ? "index.html" : path.substring(1); InputStream in = null;
-    try { File d = dir; if (d != null) { File f = new File(d, p); if (f.getCanonicalPath().startsWith(d.getCanonicalPath() + File.separator) && f.isFile()) in = new FileInputStream(f); } else in = getAssets().open("www/" + p, AssetManagerMode); } catch (IOException e) { in = null; }
+    try { Updater.Hit k = up.find(p); if (k != null) in = k.file != null ? new FileInputStream(k.file) : getAssets().open("www/" + k.asset, AssetManagerMode); } catch (IOException e) { in = null; }
     java.util.Map<String, String> h = new java.util.HashMap<>(); h.put("Cache-Control", "no-store");
     if (in == null) return new WebResourceResponse("text/plain", "utf-8", 404, "No encontrado", h, new ByteArrayInputStream(new byte[0]));
     String x = p.substring(p.lastIndexOf('.') + 1), m = x.equals("html") ? "text/html" : x.equals("js") ? "text/javascript" : x.equals("css") ? "text/css" : x.equals("json") ? "application/json" : x.equals("mp3") ? "audio/mpeg" : x.equals("woff2") ? "font/woff2" : x.equals("png") ? "image/png" : x.equals("jpg") ? "image/jpeg" : x.equals("webp") ? "image/webp" : x.equals("svg") ? "image/svg+xml" : x.equals("glb") ? "model/gltf-binary" : "application/octet-stream";
@@ -62,12 +64,12 @@ public class MainActivity extends Activity {
 
   void makeSplash() {
     float d = getResources().getDisplayMetrics().density; splash = new LinearLayout(this); splash.setOrientation(LinearLayout.VERTICAL); splash.setGravity(Gravity.CENTER); splash.setBackgroundColor(0xFF0A0A0D); splash.setClickable(true);
-    ImageView i = new ImageView(this); try (InputStream s = getAssets().open("marca.png")) { i.setImageBitmap(BitmapFactory.decodeStream(s)); } catch (IOException e) { } splash.addView(i, new LinearLayout.LayoutParams((int) (230 * d), (int) (74 * d)));
+    ImageView i = new ImageView(this); try (InputStream s = getAssets().open("marca.png")) { i.setImageBitmap(BitmapFactory.decodeStream(s)); } catch (IOException e) { } splash.addView(i, new LinearLayout.LayoutParams((int) (250 * d), (int) (90 * d)));
     bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal); bar.setVisibility(View.INVISIBLE); LinearLayout.LayoutParams p = new LinearLayout.LayoutParams((int) (190 * d), (int) (20 * d)); p.topMargin = (int) (22 * d); splash.addView(bar, p);
     msg = new TextView(this); msg.setTextColor(0xFFC4BAB0); msg.setTextSize(15); msg.setGravity(Gravity.CENTER); splash.addView(msg, new LinearLayout.LayoutParams(-1, (int) (40 * d))); frame.addView(splash, new FrameLayout.LayoutParams(-1, -1));
   }
 
-  void openGame() { if (opened) return; opened = true; booted = false; up.opening(); dir = up.dir(); served = up.current(); staged = false; web.clearCache(true); web.loadUrl(HOME); ui.postDelayed(this::hideSplash, 9000); }
+  void openGame() { if (opened) return; opened = true; booted = false; up.opening(); served = up.current(); staged = false; web.clearCache(true); web.loadUrl(HOME); ui.postDelayed(this::hideSplash, 9000); }
   void hideSplash() { if (splash.getVisibility() != View.VISIBLE) return; splash.animate().alpha(0).setDuration(350).withEndAction(() -> splash.setVisibility(View.GONE)); }
   void reopen() { splash.animate().cancel(); splash.setAlpha(1); splash.setVisibility(View.VISIBLE); bar.setVisibility(View.INVISIBLE); msg.setText(""); opened = false; openGame(); }
   void insets() { web.evaluateJavascript("document.documentElement.style.setProperty('--t','" + top + "px');document.documentElement.style.setProperty('--b','" + bottom + "px')", null); }
@@ -99,7 +101,7 @@ public class MainActivity extends Activity {
   @Override public void onBackPressed() { back(); }
   @Override protected void onPause() { super.onPause(); web.onPause(); }
   @Override protected void onResume() { super.onResume(); web.onResume(); if (opened && SystemClock.elapsedRealtime() - lastCheck > 15 * 60000L) check(false); }
-  @Override protected void onDestroy() { io.shutdownNow(); web.destroy(); super.onDestroy(); }
+  @Override protected void onDestroy() { io.shutdownNow(); mail.shutdown(); web.destroy(); super.onDestroy(); }
 
   /** Lo que el juego puede pedirle a la app. La página solo carga archivos propios. */
   class Bridge {
@@ -109,5 +111,9 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void aplicar() { ui.post(MainActivity.this::reopen); }
     @JavascriptInterface public void buscar() { ui.post(() -> check(false)); }
     @JavascriptInterface public void instalar() { installApp(); }
+    /** nota de un juego: la dirección del formulario la pone el juego, pero solo valen formularios de Google */
+    @JavascriptInterface public void nota(String id, String url, String body) { if (body == null || body.length() > 20000) return; mail.execute(() -> { boolean ok = false; try { ok = Updater.note(url, body); } catch (Exception e) { } tell(ok ? "nota" : "nonota", JSONObject.quote(id)); }); }
+    /** toque en la mano: 0 suave, 1 normal, 2 fuerte */
+    @JavascriptInterface public void vibra(int k) { ui.post(() -> { int c = k > 1 ? HapticFeedbackConstants.LONG_PRESS : k > 0 ? HapticFeedbackConstants.VIRTUAL_KEY : Build.VERSION.SDK_INT >= 27 ? HapticFeedbackConstants.TEXT_HANDLE_MOVE : HapticFeedbackConstants.CLOCK_TICK; frame.performHapticFeedback(c); }); }
   }
 }

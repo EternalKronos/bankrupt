@@ -4,5 +4,17 @@
   "url": "juego-1.zip",
   "sha256": "ed542df4eb2721f58880d48fd48fd7701738ca862716db6bdfd22b0b44eeac35",
   "minApp": 1
+ },
+ "piezas": {
+  "v": 2,
+  "url": "v2.json",
+  "sha256": "f17db94e55c0138d0501d84b62c6b8d69e1eb91d48f56fed83f8c59fc4f13736",
+  "minApp": 2
+ },
+ "app": {
+  "code": 2,
+  "nombre": "1.1",
+  "url": "BankRupt-1.1.apk",
+  "sha256": "78fc90d2789ed0cc4326568f568a9fc254df64a8d7677ef7c63825758fb2e4ba"
  }
 }

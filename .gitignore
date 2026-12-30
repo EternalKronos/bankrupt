@@ -1,3 +1,4 @@
 salida/
 *.keystore
 clave.txt
+__pycache__/

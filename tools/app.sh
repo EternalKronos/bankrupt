@@ -8,7 +8,7 @@ mkdir -p $O/gen/app/bankrupt; cat > $O/gen/app/bankrupt/Config.java <<J
 package app.bankrupt; final class Config { static final int CODE = $COD, WEB = $WEB; static final String NAME = "$NOM", FEED = "$FEED"; }
 J
 $BT/aapt2 compile --dir android/res -o $O/res.zip
-$BT/aapt2 link -o $O/base.apk -I $PL --manifest android/AndroidManifest.xml --min-sdk-version 26 --target-sdk-version 35 --version-code $COD --version-name "$NOM" --java $O/gen -A $O/assets -0 mp3 -0 woff2 $O/res.zip
+$BT/aapt2 link -o $O/base.apk -I $PL --manifest android/AndroidManifest.xml --min-sdk-version 26 --target-sdk-version 35 --version-code $COD --version-name "$NOM" --java $O/gen -A $O/assets -0 mp3 -0 woff2 -0 webp -0 jpg $O/res.zip
 javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath $PL:$BT/core-lambda-stubs.jar -d $O/cls $(find android/java $O/gen -name '*.java') 2>&1 | grep -vE '^(Picked|Note)' || true
 $BT/d8 --release --min-api 26 --lib $PL --output $O/dex $(find $O/cls -name '*.class')
 (cd $O/dex && zip -q ../base.apk classes.dex); $BT/zipalign -f -p 4 $O/base.apk $O/al.apk

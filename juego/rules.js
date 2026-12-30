@@ -26,6 +26,27 @@ const Rules = (() => {
     /* siguiente salto: casilla, -1 si se apaga, null si no queda a dónde ir */
     next(cur, seen, n, rods, rnd = Math.random) { const o = P.near(cur).filter(c => !seen.has(c)); if (!o.length) return null; return rnd() < P.die(n) ? -1 : P.pick(o, rods, rnd); }
   };
-  return { D, P };
+  /* ---------------- La gota ----------------
+     Quince copas en piramide: 0 arriba, luego 1-2, 3-5, 6-9 y 10-14. La jarra trae una cantidad al azar; lo que rebosa de una copa cae a las dos de debajo. */
+  const G = {
+    ROWS: 5, row: i => Math.floor((Math.sqrt(8 * i + 1) - 1) / 2), at: (r, c) => r * (r + 1) / 2 + c, kids: i => { const r = G.row(i); return r > 3 ? [] : [i + r + 1, i + r + 2]; },
+    /* cantidad de la jarra (en copas) para un numero al azar entre 0 y 1; de vez en cuando viene casi vacía. n = 0 es la primera; las siguientes traen menos */
+    jarra(u, n = 0) { if (!n) { if (u < .06) return .25 + u * 11; u = (u - .06) / .94; } const z = G.normal(Math.min(.9995, Math.max(.0005, u))); return Math.min(46, Math.max(n ? .3 : .55, (n ? 2.3 : 5.2) * Math.exp(z * (n ? .75 : .74)))); },
+    normal(p) { const t = Math.sqrt(-2 * Math.log(p < .5 ? p : 1 - p)), z = t - (2.515517 + .802853 * t + .010328 * t * t) / (1 + 1.432788 * t + .189269 * t * t + .001308 * t * t * t); return p < .5 ? -z : z; },
+    /* copas torcidas: de -1 (se vence a la izquierda) a 1 (a la derecha) */
+    mesa(rnd = Math.random) { return Array.from({ length: 10 }, () => rnd() < .45 ? 0 : (rnd() < .5 ? -1 : 1) * (.45 + rnd() * .55)); },
+    split: (t, rnd = Math.random) => t.map(q => Math.min(.86, Math.max(.14, .5 + q * .2 + (rnd() - .5) * .14))),
+    /* reparte v copas de liquido sobre lo que ya habia. Devuelve lo que ha pasado por cada copa (1 = llena) */
+    echa(v, sp, was) { const a = new Array(15).fill(0); let o = 0; a[0] = v; const f = new Array(15); for (let i = 0; i < 15; i++) { const w = was ? was[i] : 0, t = w + a[i]; f[i] = Math.min(1, t); const x = Math.max(0, t - 1); if (i < 10) { const k = G.kids(i); a[k[0]] += x * (1 - sp[i]); a[k[1]] += x * sp[i]; } else o += x; } f.spill = o; return f; },
+    /* lo que ha rebosado ya de cada copa */
+    over(v, sp, was) { const a = new Array(15).fill(0), x = new Array(15).fill(0); a[0] = v; for (let i = 0; i < 15; i++) { x[i] = Math.max(0, (was ? was[i] : 0) + a[i] - 1); if (i < 10) { const k = G.kids(i); a[k[0]] += x[i] * (1 - sp[i]); a[k[1]] += x[i] * sp[i]; } } return x; },
+    /* de cada cien veces, cuántas acaba llena cada copa */
+    odds(t, was, n = 0, N = 6000, rnd = Math.random) { const p = new Array(15).fill(0); for (let i = 0; i < N; i++) { const f = G.echa(G.jarra((i + rnd()) / N, n), G.split(t, rnd), was); for (let k = 0; k < 15; k++) if (f[k] >= 1) p[k]++; } return p.map(x => x / N); },
+    pay: p => { const m = .95 / Math.max(p, .0012); return m < 1.02 ? 1 : m < 1.05 ? 1.02 : m < 10 ? Math.floor(m * 20) / 20 : m < 40 ? Math.floor(m * 2) / 2 : m < 200 ? Math.floor(m) : Math.floor(m / 5) * 5; },
+    CAE: [0, .1, .2],
+    /* otra jarra: cuanto cuesta y con que riesgo se viene abajo la torre. null si no compensa */
+    otra(t, was, bets, pays, n, rnd = Math.random) { const q = G.CAE[n]; if (!q) return null; const now = Object.keys(bets).reduce((a, k) => a + (was[k] >= 1 ? bets[k] * pays[k] : 0), 0), o = G.odds(t, was, n, 4000, rnd), then = Object.keys(bets).reduce((a, k) => a + bets[k] * pays[k] * o[k], 0), g = (1 - q) * then - now, cost = Math.ceil(g / .95), hit = Object.keys(bets).reduce((a, k) => a * (was[k] >= 1 ? 1 : 1 - o[k]), 1); return g > 0 && cost >= 1 && 1 - hit > .03 ? { cost, q, p: (1 - hit) * (1 - q), max: Object.keys(bets).reduce((a, k) => a + bets[k] * pays[k], 0) } : null; }
+  };
+  return { D, P, G };
 })();
 if (typeof module != 'undefined') module.exports = Rules;

@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BankRupt</title>
-<meta name="claude:search" content="Juego de apuestas diario en español, en 3D y con monedas ficticias. Cada día toca un juego de azar inventado, se empieza con 1.000 y hay hasta medianoche para acabar con lo máximo posible, con caja fuerte, billete del día, calendario y colección de juegos. Dominó: cadenas que se bifurcan y puentes con su probabilidad. Pararrayos: antenas en los tejados durante una tormenta. Daily game, gambling, odds, risk.">
+<meta name="claude:search" content="Juego de apuestas diario en español, en 3D y con monedas ficticias. Cada día toca un juego de azar inventado, se empieza con 1.000 y hay hasta medianoche para acabar con lo máximo posible. Partida guiada, cámara acorazada para guardar dinero, nota de cada juego, calendario y colección. Daily game, gambling, odds, risk.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Rozha+One&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -20,9 +20,10 @@
   <div id="val" hidden></div><div id="big" aria-hidden="true"></div>
   <div id="bust" hidden><div id="word" aria-label="Bancarrota"></div><p id="btxt"></p><div id="bchart"></div><div id="bact"></div></div>
   <div id="dock" hidden><p id="say" role="status"></p><div id="info" hidden></div><div id="act"></div></div>
+  <div id="guia" aria-live="polite"></div>
   <p id="toast" role="status"></p><p id="load">BankRupt</p>
 </div>
-<dialog id="guide"></dialog><dialog id="sheet"></dialog>
+<dialog id="sheet"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-<script src="version.js"></script><script src="rules.js"></script><script src="core.js"></script><script src="ui.js"></script><script src="domino.js"></script><script src="pararrayos.js"></script><script src="main.js"></script>
+<script src="version.js"></script><script src="dias.js"></script><script src="rules.js"></script><script src="core.js"></script><script src="ui.js"></script><script src="main.js"></script>
 </body></html>

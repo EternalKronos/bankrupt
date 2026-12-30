@@ -2,10 +2,10 @@
 """Prepara el juego y los parches de BankRupt.
 
   construir.py web                       deja en salida/www el juego listo para la app (sin depender de internet)
-  construir.py parche                    crea canal/juego-N.zip y actualiza canal/canal.json (N sale de juego/version.js)
+  construir.py parche                    publica en canal/ lo que ha cambiado y actualiza canal/canal.json (N sale de juego/version.js)
   construir.py app CODIGO NOMBRE APK     anuncia en el canal una versión nueva de la app
 """
-import hashlib, json, os, re, shutil, sys, zipfile
+import hashlib, json, os, re, shutil, sys
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); J = lambda *a: os.path.join(R, *a)
 FONTS = "".join(f"@font-face{{font-family:'{n}';font-weight:{w};font-display:block;src:url(fuentes/{f}) format('woff2');unicode-range:{u}}}\n" for n, w, f, u in [
     ("Rozha One", "400", "rozha-one-latin-400-normal.woff2", "U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212"), ("Rozha One", "400", "rozha-one-latin-ext-400-normal.woff2", "U+0100-02AF,U+1E00-1EFF"),
@@ -20,22 +20,29 @@ def web():
     q = os.path.join(o, "style.css"); c = open(q, encoding="utf-8").read()  # los WebView viejos no entienden "inset"
     def lados(m): v = m.group(1).split(); v = v + v[:1] if len(v) == 1 else v; t, r = v[0], v[1]; b = v[2] if len(v) > 2 else t; l = v[3] if len(v) > 3 else r; return f"top:{t};right:{r};bottom:{b};left:{l}"
     c = re.sub(r"(?<![\w-])inset:([^;}]+)", lados, c); open(q, "w", encoding="utf-8").write(c)
-    open(p, "w", encoding="utf-8").write(h); open(os.path.join(o, "fuentes.css"), "w").write(FONTS); return o
+    open(p, "w", encoding="utf-8").write(h); open(os.path.join(o, "fuentes.css"), "w").write(FONTS)
+    f = {}
+    for d, _, fs in sorted(os.walk(o)):
+        for n in sorted(fs): q = os.path.join(d, n); f[os.path.relpath(q, o).replace(os.sep, "/")] = [sha(q), os.path.getsize(q)]
+    json.dump({"v": version(), "f": f}, open(os.path.join(o, "lista.json"), "w"), separators=(",", ":")); return o
 def canal(): 
     p = J("canal", "canal.json"); return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
 def guarda(c): json.dump(c, open(J("canal", "canal.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 def parche():
-    v, c = version(), canal(); viejo = c.get("juego", {}).get("v", 0)
+    """los archivos van a canal/f/ con su sha256 por nombre; la app solo baja los que no tiene"""
+    v, c = version(), canal(); viejo = c.get("piezas", {}).get("v", 0)
     if v <= viejo: sys.exit(f"El canal ya va por la {viejo}: sube el número en juego/version.js")
-    o = web(); os.makedirs(J("canal"), exist_ok=True); z = J("canal", f"juego-{v}.zip")
-    with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as f:
-        for d, _, fs in sorted(os.walk(o)):
-            for n in sorted(fs): q = os.path.join(d, n); f.write(q, os.path.relpath(q, o))
-    c["juego"] = {"v": v, "url": os.path.basename(z), "sha256": sha(z), "minApp": c.get("juego", {}).get("minApp", 1)}; guarda(c)
-    for n in os.listdir(J("canal")):
-        m = re.match(r"juego-(\d+)\.zip", n)
-        if m and int(m.group(1)) < v - 1: os.remove(J("canal", n))
-    print(f"Parche {v}: {os.path.getsize(z) // 1024} KB")
+    o = web(); F = J("canal", "f"); os.makedirs(F, exist_ok=True); l = json.load(open(os.path.join(o, "lista.json"))); n = J("canal", f"v{v}.json"); shutil.copy(os.path.join(o, "lista.json"), n); nuevos = 0
+    for p, (h, t) in l["f"].items():
+        if not os.path.exists(os.path.join(F, h)): shutil.copy(os.path.join(o, p), os.path.join(F, h)); nuevos += t
+    c["piezas"] = {"v": v, "url": os.path.basename(n), "sha256": sha(n), "minApp": c.get("piezas", {}).get("minApp", 2)}; guarda(c); usa = set()
+    for x in os.listdir(J("canal")):   # se conservan las tres ultimas versiones
+        m = re.match(r"v(\d+)\.json$", x)
+        if m and int(m.group(1)) < v - 2: os.remove(J("canal", x))
+        elif m: usa |= {h for h, _ in json.load(open(J("canal", x)))["f"].values()}
+    for h in os.listdir(F):
+        if h not in usa: os.remove(os.path.join(F, h))
+    print(f"Parche {v}: {nuevos // 1024} KB nuevos de {sum(t for _, t in l['f'].values()) // 1024} KB")
 def app(code, name, apk): 
     c = canal(); d = J("canal", f"BankRupt-{name}.apk")
     if os.path.abspath(apk) != d: shutil.copy(apk, d)
