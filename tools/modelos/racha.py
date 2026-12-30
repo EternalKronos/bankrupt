@@ -1,4 +1,4 @@
-"""La racha: un santuario con su pebetero, y los cofres.  python3 racha.py prueba|fondo|cofres|piezas
+"""La racha: un santuario con su pebetero, y los cofres.  python3 racha.py prueba|fondo|lena|pega|cofres|piezas
 El fondo sale en dos fotos: una con la luna y los faroles, y otra solo con la luz del fuego en blanco. El juego las suma y le da color a la segunda."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bl import *
@@ -19,6 +19,26 @@ def columna(m, x, z, h=8.6, y0=-.9, r=.62):
         for zz in (.36, -.36): o = tube('v', [P(x + a, y + b, z + zz) for a, b in p], .055, m, 8)
         at(lathe('ojo', [(0, -.42), (.07, -.42), (.07, .42), (0, .42)], m, 16), P(x + s * q * 1.02, y + .26, z), (pi / 2, 0, 0)); at(lathe('rollo', [(.3, -.33), (.24, -.12), (.22, 0), (.24, .12), (.3, .33)], m, 32), P(x + s * q * 1.02, y + .26, z), (pi / 2, 0, 0))
     box('abaco', q * 3.1, q * 2.5, .14, m, .03, loc=P(x, y + .58, z)); return y + .65
+LENOS = [(.35, 1.02, 1.75), (1.55, .98, 1.7), (2.65, 1.05, 1.8), (3.75, .95, 1.65), (4.75, 1.0, 1.75), (5.75, 1.02, 1.6)]   # los mismos que en fuego.py, que simula la llama alrededor de ellos
+def leno(i, m, y0=4.5):
+    """tronco a medio quemar: corteza con surcos, nudos y la punta comida por el fuego"""
+    a, d, l = LENOS[i]; p = Vector((d * math.cos(a), d * math.sin(a), -.02)); q = (Vector((-.13 * math.cos(a + .5), -.13 * math.sin(a + .5), 1.02 + .1 * math.sin(i * 2.1))) - p).normalized(); g = random.Random(40 + i); n, K = 40, 46; v, f = [], []; ph = [g.uniform(0, 6.28) for _ in range(9)]; nud = [(g.uniform(.2, .8), g.uniform(0, 6.28)) for _ in range(3)]
+    for k in range(K + 1):
+        t = k / K; b = .128 * (1 - .16 * t) * (1 + .05 * math.sin(t * 9 + ph[0])); b *= 1 if t < .86 else max(.12, 1 - ((t - .86) / .14) ** 1.6 * .85); cx, cy = .03 * math.sin(t * 4 + ph[1]), .03 * math.sin(t * 5.3 + ph[2])
+        for j in range(n): w = j / n * 2 * pi; e = 1 + .05 * math.sin(w * 7 + ph[3] + 2.2 * math.sin(t * 6 + ph[4])) + .045 * math.sin(w * 13 + ph[5] + 3 * math.sin(t * 9)) + .03 * math.sin(w * 3 + t * 21) + g.gauss(0, .012) + sum(.3 * math.exp(-((t - z) / .035) ** 2 - (math.remainder(w - z2, 2 * pi) / .35) ** 2) for z, z2 in nud); v.append((cx + b * e * math.cos(w), cy + b * e * math.sin(w), t * l))
+    for k in range(K):
+        for j in range(n): h = (j + 1) % n; f.append((k * n + j, k * n + h, (k + 1) * n + h, (k + 1) * n + j))
+    f += [tuple(range(n))[::-1], tuple(range(K * n, K * n + n))]; o = mesh('leno', v, f, m, True, .9); o.matrix_world = Matrix.Translation(p + Vector((0, 0, y0))) @ q.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+def quemado(luz=0, osc=1.):
+    """carbon de lena: negro cuarteado con ceniza; luz enciende las grietas y el corazon"""
+    m = mat('carbon', '#120e0c', .95, spec=.35 * osc); n = m.node_tree.nodes; l = m.node_tree.links; b = n.get('Principled BSDF'); N = lambda k, **a: [x := n.new('ShaderNode' + k), [setattr(x, c, d) for c, d in a.items()]][0]; tc = N('TexCoord'); ge = N('NewGeometry'); mp = N('Mapping'); mp.inputs['Scale'].default_value = (1, 1, .5); l.new(tc.outputs['Object'], mp.inputs['Vector'])
+    vo = N('TexVoronoi', feature='DISTANCE_TO_EDGE'); vo.inputs['Scale'].default_value = 13; no = N('TexNoise'); no.inputs['Scale'].default_value = 5; no.inputs['Detail'].default_value = 8; mx = N('MixRGB'); mx.inputs[0].default_value = .3; l.new(mp.outputs[0], no.inputs['Vector']); l.new(mp.outputs[0], mx.inputs[1]); l.new(no.outputs['Color'], mx.inputs[2]); l.new(mx.outputs[0], vo.inputs['Vector'])
+    bu = N('Bump'); bu.inputs['Strength'].default_value = .9; bu.inputs['Distance'].default_value = .03; cr = N('MapRange'); cr.inputs[1].default_value = 0; cr.inputs[2].default_value = .12; l.new(vo.outputs['Distance'], cr.inputs[0]); l.new(cr.outputs[0], bu.inputs['Height']); l.new(bu.outputs[0], b.inputs['Normal'])
+    ra = N('ValToRGB'); e = ra.color_ramp.elements; e[0].position = .4; e[0].color = lin('#0d0a09'); e[1].position = .72; e[1].color = lin('#5d564f'); q = e.new(.56); q.color = lin('#1f1713'); [setattr(z, 'color', [c * osc for c in z.color[:3]] + [1]) for z in e]; l.new(no.outputs['Fac'] if 'Fac' in no.outputs else no.outputs[0], ra.inputs[0]); l.new(ra.outputs[0], b.inputs['Base Color'])
+    if luz:
+        M = lambda op, a, c: [x := N('Math', operation=op), [l.new(z, x.inputs[i]) if hasattr(z, 'links') else setattr(x.inputs[i], 'default_value', z) for i, z in enumerate((a, c))]][0].outputs[0]; se = N('SeparateXYZ'); l.new(ge.outputs['Position'], se.inputs[0]); ro = M('SQRT', M('ADD', M('MULTIPLY', se.outputs[0], se.outputs[0]), M('MULTIPLY', se.outputs[1], se.outputs[1])), 0.); ca = M('SUBTRACT', M('SUBTRACT', 1.5, M('MULTIPLY', ro, .75)), M('MULTIPLY', M('SUBTRACT', se.outputs[2], 4.5), .75))
+        n2 = N('TexNoise'); n2.inputs['Scale'].default_value = 2.6; n2.inputs['Detail'].default_value = 5; l.new(ge.outputs['Position'], n2.inputs['Vector']); ca = M('MULTIPLY', ca, M('MULTIPLY', M('MAXIMUM', M('SUBTRACT', n2.outputs[0], .43), 0.), 8.)); g1 = N('MapRange'); g1.inputs[1].default_value = .085; g1.inputs[2].default_value = .0; l.new(vo.outputs['Distance'], g1.inputs[0]); gr = M('ADD', M('POWER', g1.outputs[0], 2.2), M('MULTIPLY', no.outputs[0], .16)); b.inputs['Emission Color'].default_value = (1, 1, 1, 1); l.new(M('MULTIPLY', M('MULTIPLY', M('MAXIMUM', ca, 0.), gr), luz), b.inputs['Emission Strength'])
+    return m
 def pebetero(br, oro, carb):
     """cuenco de bronce sobre tres patas de garra; el borde queda a y = 4.5"""
     c = lathe('cuenco', smooth_prof([(0, 3.18), (.24, 3.2), (.5, 3.3), (.98, 3.62), (1.3, 4.05), (1.42, 4.34), (1.5, 4.46), (1.64, 4.5), (1.66, 4.56), (1.56, 4.6), (1.42, 4.56), (1.3, 4.4), (1.16, 4.1), (.8, 3.75), (0, 3.6)], 5), br, 144, flute=None)
@@ -36,7 +56,7 @@ def pebetero(br, oro, carb):
     at(lathe('aro', [(.93 + .045 * math.cos(t), .045 * math.sin(t)) for t in np.linspace(0, 2 * pi, 11)], br, 72), (0, 0, 2.9))
     for i in range(130):   # carbones y unos lenos
         a = R.random() * 6.283; r = math.sqrt(R.random()) * 1.22; q = esfera(R.uniform(.11, .21), carb, (r * math.cos(a), r * math.sin(a), 4.36 + .2 * (1 - (r / 1.22) ** 2) + R.uniform(-.06, .08)), (R.uniform(.7, 1.2), R.uniform(.7, 1.2), R.uniform(.6, 1)), 8); q.data.shade_flat()
-    for a, t, l in ((.4, .34, 1.7), (2.1, .42, 1.6), (3.5, .3, 1.8), (5.1, .4, 1.5)): o = lathe('leno', [(0, -l / 2), (.13, -l / 2), (.145, -l * .2), (.125, l * .15), (.14, l / 2), (0, l / 2)], carb, 9); o.matrix_world = Matrix.Translation((.32 * math.cos(a), .32 * math.sin(a), 4.72)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(pi / 2 - t, 4, 'Y')
+    for i in range(len(LENOS)): leno(i, carb)
 def gato(m, b, x, y, z, rot):
     """sentado de espaldas, mirando el fuego"""
     o = [lathe('c', smooth_prof([(0, 0), (.3, .02), (.38, .16), (.34, .42), (.23, .74), (.17, .92), (0, 1.0)], 5), m, 32), esfera(.225, m, (0, -.1, 1.1), (1.1, 1, .92), 28)]
@@ -52,8 +72,9 @@ def buho(m, cl, ne, pi_, x, y, z, e=1.2):
     bpy.context.view_layer.update()
     for q in o: q.matrix_world = Matrix.Translation(P(x, y, z)) @ Matrix.Rotation(-.25, 4, 'Z') @ Matrix.Scale(e, 4) @ q.matrix_world
 def anfora(m, b, x, y, z, s=1): at(lathe('a', smooth_prof([(0, 0), (.24, 0), (.26, .06), (.16, .14), (.34, .5), (.52, 1.0), (.5, 1.42), (.28, 1.72), (.17, 1.86), (.17, 2.12), (.27, 2.2), (.27, 2.26), (.14, 2.24), (.13, 2.0)], 5), m, 48), P(x, y, z), (0, 0, 0), s); at(lathe('f', [(.515, .98), (.535, 1.0), (.535, 1.2), (.52, 1.22)], b, 48), P(x, y, z), (0, 0, 0), s); [tube('asa', [P(x + q * s * a, y + s * h, z) for a, h in ((.17, 2.08), (.4, 2.12), (.56, 1.86), (.5, 1.5), (.42, 1.44))], .045 * s, m, 10, kind='N') for q in (-1, 1)]
-def santuario():
-    piedra = ramp_mat('piedra', 'noise', .9, [(.0, '#8d8271'), (.42, '#a59a86'), (.56, '#b9ae98'), (.7, '#93887a')], .62, distort=1.4, detail=12, bump=.16); marmol = ramp_mat('marmol', 'noise', .7, [(0, '#c9c0ae'), (.46, '#d8d0be'), (.5, '#a1957f'), (.53, '#dbd3c1'), (.75, '#c4baa6')], .3, distort=3, detail=10, coat=.2); br = mat('bronce', '#a9743a', .3, 1, bump=('noise', 26, .05)); oro = mat('oro', '#e0a848', .22, 1); carb = mat('carbon', '#1b1614', .85); barro = mat('barro', '#8a4326', .6, bump=('noise', 20, .06)); neg = mat('negro', '#15110f', .4); hoja = mat('hoja', '#2f5a2a', .55); hoja2 = mat('hoja2', '#477a34', .55); pelo = ramp_mat('pelo', 'noise', 1.1, [(.36, '#7d3a12'), (.46, '#d08a44'), (.6, '#dc9a55'), (.68, '#8f4414')], .85, distort=.6, detail=3, stretch=(1, 1, 6)); pluma = mat('pluma', '#6b5238', .8, bump=('noise', 34, .3)); claro = mat('claro', '#dbc48e', .6); farol = mat('farol', '#ffc070', .5, emit=6)
+PEB = []
+def santuario(brasa=0, osc=1.):
+    piedra = ramp_mat('piedra', 'noise', .9, [(.0, '#8d8271'), (.42, '#a59a86'), (.56, '#b9ae98'), (.7, '#93887a')], .62, distort=1.4, detail=12, bump=.16); marmol = ramp_mat('marmol', 'noise', .7, [(0, '#c9c0ae'), (.46, '#d8d0be'), (.5, '#a1957f'), (.53, '#dbd3c1'), (.75, '#c4baa6')], .3, distort=3, detail=10, coat=.2); br = mat('bronce', '#a9743a', .3, 1, bump=('noise', 26, .05)); oro = mat('oro', '#e0a848', .22, 1); carb = quemado(brasa, osc); barro = mat('barro', '#8a4326', .6, bump=('noise', 20, .06)); neg = mat('negro', '#15110f', .4); hoja = mat('hoja', '#2f5a2a', .55); hoja2 = mat('hoja2', '#477a34', .55); pelo = ramp_mat('pelo', 'noise', 1.1, [(.36, '#7d3a12'), (.46, '#d08a44'), (.6, '#dc9a55'), (.68, '#8f4414')], .85, distort=.6, detail=3, stretch=(1, 1, 6)); pluma = mat('pluma', '#6b5238', .8, bump=('noise', 34, .3)); claro = mat('claro', '#dbc48e', .6); farol = mat('farol', '#ffc070', .5, emit=6)
     losas = [ramp_mat(f'losa{i}', 'noise', .8, [(.0, a), (.45, b), (.7, a)], .4 + .1 * i, distort=1.2, detail=12, bump=.1, coat=.15) for i, (a, b) in enumerate((('#857a69', '#a39782'), ('#968a77', '#b3a78f'), ('#75695b', '#93866f')))]
     # escalones y suelo de anillos de losas
     for k, (r, y) in enumerate(((3.5, -.6), (2.75, -.3), (2.05, 0))): at(lathe('escalon', [(0, y), (r - .05, y), (r, y - .03), (r + .015, y - .08), (r - .03, y - .1), (r - .03, y - .3)], marmol if k == 2 else piedra, 160), (0, 0, 0))
@@ -72,7 +93,7 @@ def santuario():
     o = shape('lapida', [[(-1.12, -.72), (1.12, -.72), (1.12, .72), (-1.12, .72)], [(-1.0, -.6), (1.0, -.6), (1.0, .6), (-1.0, .6)]], .16, br, .03); o.matrix_world = Matrix.Translation(P(0, 1.2, 1.4)) @ Matrix.Rotation(pi / 2, 4, 'X'); box('tabla', 2.04, .05, 1.24, neg, .01, loc=P(0, 1.2, 1.38))
     for x in (-1.06, 1.06):
         for y in (.54, 1.86): esfera(.045, oro, P(x, y, 1.49), n=12)
-    pebetero(br, oro, carb)
+    antes = set(bpy.data.objects); pebetero(br, oro, carb); PEB[:] = [o for o in bpy.data.objects if o not in antes]
     # columnata en semicirculo con su entablamento
     pts = [(math.sin(a) * 9.2, -math.cos(a) * 6.2 + 1.2) for a in (-1.42, -.98, -.44, .44, .98, 1.42)]
     for x, z in pts: top = columna(piedra, x, z)
@@ -149,15 +170,30 @@ def cofre(tb, hr, oro, neg, forro, abre=0):
     for i in range(210): x, y = r.uniform(-.86, .86), r.uniform(-.48, .48); z = .62 + .24 * (1 - (x / .95) ** 2) * (1 - (y / .56) ** 2) + r.uniform(-.05, .03); mn.append(dup(cn, (x, y, z), (r.gauss(0, .5), r.gauss(0, .5), r.random() * 6)))
     bpy.data.objects.remove(cn); T = join('tapa', t); T.matrix_world = Matrix.Translation((0, D / 2, H + .03)) @ Matrix.Rotation(-abre, 4, 'X'); return join('cuerpo', c), T, join('monedas', mn)
 ACAB = {'bronce': ('#6b3f22', '#4b4a4d', '#c98b3a'), 'plata': ('#1f3f63', '#c9d0d8', '#e6b956'), 'oro': ('#7a1326', '#e0a63c', '#f3c764')}
+def guarda(a, b): al = np.clip(a[..., 3:], 0, 1); a = a.copy(); a[..., :3] = np.where(al > .003, a[..., :3] / np.maximum(al, .003), 0); save(np.dstack([a[..., :3], al]), OUT + 'racha_fondo.webp', 1.6, q=88, tone=False, alpha=True); save(b, OUT + 'racha_luz.webp', .5, q=86, tone=False)
 if __name__ == '__main__':
     q = sys.argv[1]; N = int(os.environ.get('N', 24))
     if q in ('prueba', 'fondo'):
         w, h = (800, 620) if q == 'prueba' else (2000, 1550); r = []
         for f in (0, 1):
-            reset(N); R.seed(12); FAR.clear(); santuario(); luces(f); camera(P(*CAM), P(*TGT), FOV, dof=20, fst=2.2); bpy.context.scene.camera.data.shift_y = SUBE; r.append(grab(w, h, alpha=True)); np.save(TALLER + f'racha_{q}{f}.npy', r[-1])
+            reset(N); R.seed(12); FAR.clear(); santuario(0, .05 if f else 1.); luces(f); camera(P(*CAM), P(*TGT), FOV, dof=20, fst=2.2); bpy.context.scene.camera.data.shift_y = SUBE; r.append(grab(w, h, alpha=True)); np.save(TALLER + f'racha_{q}{f}.npy', r[-1])
         a, b = r; sky = (1 - a[..., 3:]) * np.array(lin('#0c1430')[:3])
         if q == 'prueba': save(np.concatenate([a[..., :3] + sky] + [a[..., :3] + b[..., :3] * np.array(c) + sky for c in ([1, .34, .1], [.1, .4, 1.])], 1), TALLER + 'racha_prueba.jpg', 1.2)
-        else: al = np.clip(a[..., 3:], 0, 1); a[..., :3] = np.where(al > .003, a[..., :3] / np.maximum(al, .003), 0); save(np.dstack([a[..., :3], al]), OUT + 'racha_fondo.webp', 1.6, q=88, tone=False, alpha=True); save(b, OUT + 'racha_luz.webp', .5, q=86, tone=False)
+        else: guarda(a, b)
+    elif q == 'lena':
+        # rehace solo el trozo del cuenco sobre las fotos grandes, y saca aparte que tapa la llama y donde brilla la brasa
+        w, h = (2000, 1550); from bpy_extras.object_utils import world_to_camera_view as wv; k = float(sys.argv[2]) if len(sys.argv) > 2 else 1; res = []
+        for f in (0, 1, 2):
+            reset(N); R.seed(12); FAR.clear(); santuario(2.4 if f == 2 else 0, .05 if f == 1 else 1.)
+            if f < 2: luces(f)
+            else: world('#000000', 0); [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.type == 'MESH' and o not in PEB]
+            camera(P(*CAM), P(*TGT), FOV, dof=20, fst=2.2); sc = bpy.context.scene; sc.camera.data.shift_y = SUBE; sc.render.resolution_x, sc.render.resolution_y = w, h; bpy.context.view_layer.update(); c0, c1 = wv(sc, sc.camera, Vector(P(-1.95, 2.9, 0))), wv(sc, sc.camera, Vector(P(1.95, 6.0, 0))); x0, x1, y0, y1 = round(c0.x * w), round(c1.x * w), round((1 - c1.y) * h), round((1 - c0.y) * h); rd = sc.render; rd.use_border = rd.use_crop_to_border = True; rd.border_min_x, rd.border_max_x, rd.border_min_y, rd.border_max_y = x0 / w, x1 / w, 1 - y1 / h, 1 - y0 / h
+            rd.film_transparent = True; rd.image_settings.file_format = 'OPEN_EXR'; rd.image_settings.color_depth = '32'; rd.filepath = p = f'/tmp/l{os.getpid()}.exr'; rd.resolution_percentage = int(100 * k); bpy.ops.render.render(write_still=True); im = bpy.data.images.load(p); a = np.empty(im.size[0] * im.size[1] * 4, np.float32); im.pixels.foreach_get(a); res.append(a.reshape(im.size[1], im.size[0], 4)[::-1]); np.save(TALLER + f'racha_lena{f}.npy', res[-1]); print('trozo', x0, y0, x1, y1, im.size[:])
+    elif q == 'pega':
+        # junta los trozos nuevos con las fotos grandes
+        w, h = 2000, 1550; x0, y0 = int(sys.argv[2]), int(sys.argv[3]); r = []
+        for f in (0, 1): A = np.load(TALLER + f'racha_fondo{f}.npy'); c = np.load(TALLER + f'racha_lena{f}.npy'); m = np.minimum.outer(np.minimum(np.arange(c.shape[0]), np.arange(c.shape[0])[::-1]), np.full(c.shape[1], 1e9)); m = np.minimum(m, np.minimum(np.arange(c.shape[1]), np.arange(c.shape[1])[::-1])[None]); m = np.clip(m / 12, 0, 1)[..., None]; q0 = A[y0:y0 + c.shape[0], x0:x0 + c.shape[1]]; q0[:] = q0 * (1 - m) + c * m; r.append(A)
+        guarda(*r); c = np.load(TALLER + 'racha_lena2.npy'); g = c[..., :3].mean(-1); save(np.dstack([g, g, g, c[..., 3]]), OUT + 'racha_brasa.webp', 1., q=88, tone=False, alpha=True); print('caja', x0 / w, y0 / h, (x0 + c.shape[1]) / w, (y0 + c.shape[0]) / h, 'brasa max', g.max())
     else:
         for n, (tb, hr, oo) in ACAB.items():
             for ab in (0, 1):

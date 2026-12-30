@@ -59,8 +59,10 @@ La receta que funciona: **escenario = foto de Blender (Cycles) con luz de verdad
 Pestaña «Racha» (antes «Días»). La primera partida acabada de cada día, de verdad y no de práctica, enciende el fuego y suma un día; si se salta uno, vuelve a cero. No hace falta tocar nada al hacer un juego nuevo: basta con que llame a `api.done` una vez por jugada.
 
 - Las cuentas están en `Rules.F` (`juego/rules.js`): colores por días (`TONOS`), cofres (`COFRES`) y `suma`, que apunta el día. Se guarda en `S.r`; las monedas de cofres de hoy, en `S.x`.
-- La sala es `juego/racha.js`, con dos fotos de `tools/modelos/racha.py`: `racha_fondo.webp` (luna y faroles) y `racha_luz.webp` (solo la luz del fuego, en blanco). El sombreador las suma y le da color a la segunda, así que un color nuevo solo pide una línea en `TONOS`. Sirve de receta para cualquier sitio donde la luz tenga que cambiar de color.
-- Las llamas pequeñas salen de `UI.fuego(día)`.
+- La sala es `juego/racha.js`, con dos fotos de `tools/modelos/racha.py`: `racha_fondo.webp` (luna y faroles) y `racha_luz.webp` (solo la luz del fuego, en blanco). El sombreador las suma y le da color a la segunda, así que un color nuevo solo pide una línea en `TONOS` y otra en `TINTA`. Sirve de receta para cualquier sitio donde la luz tenga que cambiar de color.
+- Hay dos fuegos y no se mezclan. El del **pebetero** es realista: una simulación de fluidos propia (`tools/modelos/fuego.py`, cerca de una hora para la buena; con 72 celdas sale en medio minuto para probar) guardada sin color en `fuego.webp`, 80 fotogramas en bucle. `racha.js` pinta una llama detrás de la leña y otra delante, y `racha_brasa.webp` dice qué tapa y dónde brilla. Los colores están en `FUEGO`. Sirve para cualquier juego que necesite fuego de verdad.
+- El de la **interfaz** es de dibujo animado: `UI.fuego(día)` da la llama de ese día y `UI.fuego(día, 'gris')` la apagada. Está dibujada con curvas en `ui.js` (`dibuja`), con sus colores en `TINTA`.
+- Si se cambia la leña hay que tocar `LENOS` en los dos sitios (`racha.py` y `fuego.py`), simular otra vez y rehacer el trozo del cuenco con `racha.py lena` y `racha.py pega`.
 - Un cofre se abre cuando el jugador quiere y no caduca, aunque la racha se apague. Sus monedas valen para el día en que lo abre.
 
 ## Notas
