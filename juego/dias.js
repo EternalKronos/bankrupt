@@ -11,4 +11,4 @@ window.JUEGOS = {
   gota: { name: 'La gota', mood: '#ffb340', line: 'Echa monedas en las copas y sirve. Cobras las que se llenen hasta el borde.' }
 };
 /* A dónde van las notas que pone el jugador (formulario de Google; campo es el «entry.N» de su única pregunta) */
-window.NOTAS = { url: '', campo: '' };
+window.NOTAS = { url: 'https://docs.google.com/forms/d/e/1FAIpQLSeoQpIbmgPuLAamGIZgWvMy7jlDdy5VARWEx1g-C1gMiEZRQQ/formResponse', campo: 'entry.1297017507' };

@@ -6,4 +6,4 @@ Un juego de apuestas distinto cada día, con monedas ficticias.
 
 **Parche:** cambiar lo que haga falta en `juego/`, subir número y notas en `juego/version.js`, `python3 tools/construir.py parche` y subir los cambios. La app descarga solo los archivos nuevos.
 
-**App nueva** (solo si cambia `android/`): `tools/app.sh CODIGO NOMBRE` con la llave de siempre y después `python3 tools/construir.py app CODIGO NOMBRE salida/BankRupt-NOMBRE.apk`. La llave no se sube nunca aquí.
+**App nueva** (solo si cambia `android/`, y hay que evitarlo: obliga a instalar a mano): `tools/app.sh CODIGO NOMBRE` con la llave de siempre y después `python3 tools/construir.py app CODIGO NOMBRE salida/BankRupt-NOMBRE.apk`. La llave no se sube nunca aquí.

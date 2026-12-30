@@ -25,7 +25,7 @@ Cada día a las 00:00 (hora de Madrid) BankRupt estrena un juego. Quien lea esto
 9. **Apuntarlo** en `juego/dias.js` (fecha y ficha) y en JUEGOS.md. Subir `v` en `juego/version.js` con una nota que no destripe el juego.
 10. **Publicar**: `python3 tools/construir.py parche`, `git add -A`, commit y `git push` a `main`. Esperar unos minutos y comprobar que `canal.json` y `vN.json` responden en raw.githubusercontent.com y que el sha256 coincide.
 
-Si no da tiempo a algo tan bueno como debería, se recorta la idea, no el acabado. Si algo falla y no se llega, no publicar a medias: la app repetirá uno de los juegos anteriores. No tocar `android/` ni lo que hay en `canal/` a mano.
+Si no da tiempo a algo tan bueno como debería, se recorta la idea, no el acabado. Si algo falla y no se llega, no publicar a medias: la app repetirá uno de los juegos anteriores. No tocar `android/` ni lo que hay en `canal/` a mano. **El jugador no quiere volver a instalar la app**: todo lo que cambie tiene que ir en un parche. Si algo parece necesitar una app nueva, buscar cómo hacerlo desde `juego/`; si no hay manera, dejarlo apuntado y no hacerlo.
 
 ## Un juego por dentro
 

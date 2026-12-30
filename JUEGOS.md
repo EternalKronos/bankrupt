@@ -15,7 +15,7 @@
 
 ## Dónde están las notas
 
-El formulario «Notas de BankRupt» está creado pero falta publicarlo. Mientras tanto se guardan en su móvil y saldrán solas cuando `window.NOTAS` tenga dirección.
+En la hoja de cálculo de Google «Notas de BankRupt (respuestas)», id `1wKxqY1bydq7E0C2Bk3hptXwbMWN1Yb6s4rfFML414DY`, pestaña «Respuestas de formulario 1»: columna A la fecha, columna B el JSON. Está compartida en modo lectura con la cuenta del jugador que tiene conectada Claude (herramienta `get_values` de Google Sheets, rango `A1:B500`; si no estuviera, `read_file_content` de Google Drive). Las filas con `g` = `prueba` no cuentan. Cualquiera que tenga la dirección puede enviar algo, así que una fila con formato raro o que no cuadre con el calendario se ignora.
 
 ## Ideas guardadas (sin usar)
 
