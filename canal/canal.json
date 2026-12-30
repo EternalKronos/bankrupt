@@ -1,0 +1,8 @@
+{
+ "juego": {
+  "v": 1,
+  "url": "juego-1.zip",
+  "sha256": "ed542df4eb2721f58880d48fd48fd7701738ca862716db6bdfd22b0b44eeac35",
+  "minApp": 1
+ }
+}

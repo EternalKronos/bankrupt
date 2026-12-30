@@ -1,0 +1,1 @@
+window.VERSION = { v: 1, titulo: 'Dominó y casa nueva', notas: ['Dominó: apuesta a qué timbres llega la cadena.', 'Billete del día, caja fuerte, calendario y colección de juegos.', 'Pararrayos te enseña las probabilidades antes de cada salto.'] };
