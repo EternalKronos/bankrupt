@@ -1,6 +1,6 @@
 # BankRupt por dentro
 
-Lo que hace falta saber para seguir trabajando desde cualquier sesión. Última puesta al día: 31 de diciembre de 2026, versión 8.
+Lo que hace falta saber para seguir trabajando desde cualquier sesión. Última puesta al día: 31 de diciembre de 2026, versión 9.
 
 ## Qué es
 
@@ -121,6 +121,7 @@ Encajar la escena con la página es cosa de `V.inset()`: cada sección dice cuá
 - En Blender, una malla abierta con las caras del revés recibe la luz por detrás: `orienta()` de `casino.py` las coloca antes de cocer. Las curvas convertidas traen las tapas sueltas.
 - El oro no tiene luz difusa: para cocer se le quita lo metálico (`difuso()`).
 - Una simulación con premios de x100 necesita muchísimas partidas: mirar el margen de error antes de tocar los pagos.
+- La resolución baja sola si el móvil no llega (`S.q` en `core.js`). Cada escena guarda la suya en `nit`; antes, una escena pesada dejaba borrosas a todas las demás. `prisa` en el objeto de la escena dice cuántos segundos aguanta antes de bajarla.
 
 ## Probar
 
@@ -152,7 +153,7 @@ Encajar la escena con la página es cosa de `V.inset()`: cada sección dice cuá
 - **Noche del 30.** Este archivo, CLAUDE.md y las herramientas de prueba que solo existían en la sesión donde se hizo todo.
 
 - **31 dic, versión 6.** El sobre del día.
-- **31 dic, versiones 7 y 8.** Entrada por el casino y menú en la tragaperras; se va la barra de pestañas.
+- **31 dic, versiones 7 a 9.** Entrada por el casino y menú en la tragaperras; se va la barra de pestañas.
 
 ## Pendiente y sin comprobar
 
