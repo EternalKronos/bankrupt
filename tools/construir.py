@@ -9,7 +9,7 @@ import hashlib, json, os, re, shutil, sys
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); J = lambda *a: os.path.join(R, *a)
 FONTS = "".join(f"@font-face{{font-family:'{n}';font-weight:{w};font-display:block;src:url(fuentes/{f}) format('woff2');unicode-range:{u}}}\n" for n, w, f, u in [
     ("Rozha One", "400", "rozha-one-latin-400-normal.woff2", "U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212"), ("Rozha One", "400", "rozha-one-latin-ext-400-normal.woff2", "U+0100-02AF,U+1E00-1EFF"),
-    ("Instrument Sans", "400 700", "instrument-sans-latin-wght-normal.woff2", "U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212"), ("Instrument Sans", "400 700", "instrument-sans-latin-ext-wght-normal.woff2", "U+0100-02AF,U+1E00-1EFF")])
+    ("Limelight", "400", "limelight-latin-400-normal.woff2", "U+0000-00FF"), ("Instrument Sans", "400 700", "instrument-sans-latin-wght-normal.woff2", "U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212"), ("Instrument Sans", "400 700", "instrument-sans-latin-ext-wght-normal.woff2", "U+0100-02AF,U+1E00-1EFF")])
 def version(): return int(re.search(r"\bv:\s*(\d+)", open(J("juego", "version.js"), encoding="utf-8").read()).group(1))
 def sha(p): return hashlib.sha256(open(p, "rb").read()).hexdigest()
 def web():

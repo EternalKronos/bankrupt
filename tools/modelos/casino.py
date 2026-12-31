@@ -8,12 +8,13 @@ Blender: X derecha, Y hacia dentro, Z arriba. Un tramo va de y=-4 a y=4 y el k-√
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bl import *
 IMG = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'juego', 'img', '')
+TEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib', 'texturas', '')
 L = 8.; NB = 5; W = 5.2; ZV = 10.4; YM = 34.4
 CAMS = {'puerta': ((0, -13.2, 1.5), (0, -4, 4.1), 62), 'nave': ((.2, -2.5, 1.5), (0, 20, 3.6), 66), 'medio': ((0, 11, 1.4), (0, 40, 5.), 66), 'fondo': ((0, 21, 6.4), (0, 34.4, 6.9), 66), 'lado': ((-1.2, -5, 2.2), (4.2, 2, 2.0), 60), 'lado2': ((1.2, -5, 2.6), (-4.2, 1.5, 1.6), 60), 'arriba': ((0, -6, 3), (0, 6, 11), 66)}
 random.seed(7)
 def textura(m, f, esc, plano=None, k=1.):
     """imagen de casino_arte.py por coordenadas del mundo; sin plano, proyecci√≥n de caja"""
-    n = m.node_tree.nodes; l = m.node_tree.links; g = n.new('ShaderNodeNewGeometry'); mp = n.new('ShaderNodeMapping'); t = n.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(IMG + f + '.webp', check_existing=True); mp.inputs['Scale'].default_value = esc; l.new(g.outputs['Position'], mp.inputs['Vector']); l.new(mp.outputs['Vector'], t.inputs['Vector'])
+    n = m.node_tree.nodes; l = m.node_tree.links; g = n.new('ShaderNodeNewGeometry'); mp = n.new('ShaderNodeMapping'); t = n.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(TEX + f + '.webp', check_existing=True); mp.inputs['Scale'].default_value = esc; l.new(g.outputs['Position'], mp.inputs['Vector']); l.new(mp.outputs['Vector'], t.inputs['Vector'])
     if plano: mp.inputs['Location'].default_value = plano
     else: t.projection = 'BOX'; t.projection_blend = .05
     b = n.get('Principled BSDF'); l.new(t.outputs['Color'], b.inputs['Base Color']); return m

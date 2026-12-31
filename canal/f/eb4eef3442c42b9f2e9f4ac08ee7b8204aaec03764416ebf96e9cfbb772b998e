@@ -1,0 +1,5 @@
+@font-face{font-family:'Rozha One';font-weight:400;font-display:block;src:url(fuentes/rozha-one-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}
+@font-face{font-family:'Rozha One';font-weight:400;font-display:block;src:url(fuentes/rozha-one-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:'Limelight';font-weight:400;font-display:block;src:url(fuentes/limelight-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:'Instrument Sans';font-weight:400 700;font-display:block;src:url(fuentes/instrument-sans-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}
+@font-face{font-family:'Instrument Sans';font-weight:400 700;font-display:block;src:url(fuentes/instrument-sans-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF}

@@ -1,6 +1,6 @@
 # BankRupt por dentro
 
-Lo que hace falta saber para seguir trabajando desde cualquier sesión. Última puesta al día: 31 de diciembre de 2026, versión 11.
+Lo que hace falta saber para seguir trabajando desde cualquier sesión. Última puesta al día: 31 de diciembre de 2026, versión 12.
 
 ## Qué es
 
@@ -20,7 +20,7 @@ Cada día a las 00:00 (hora de Madrid) sale un juego de apuestas distinto. Se em
 - **Sin prisa.** Prefiere algo lento y muy cuidado a algo rápido.
 - **Racha:** acabar una partida al día enciende el fuego y suma; un día sin jugar la apaga y vuelve a cero; el color cambia con los días; hay recompensas como monedas. Fuego realista en el pebetero y de dibujo animado, bonito y currado, en el resto.
 
-- **Entrada y menú:** al abrir la app no se cae directamente en el juego del día. Hay una animación de entrada muy trabajada (se inspira en cómo reciben Balatro o Stardew Valley, no en su aspecto) que avanza por un casino hasta el fondo, y allí aparece un menú de verdad: juego del día, banco, racha, correo y juegos.
+- **Entrada y menú:** al abrir la app no se cae directamente en el juego del día. Hay una entrada de cine (se inspira en cómo reciben Balatro o Stardew Valley, no en su aspecto) que recorre un casino siguiendo a la moneda, y al fondo aparece un menú de verdad: juego del día, banco, racha, correo y juegos. La primera versión, un paseo recto en directo, le pareció «hecha rápido por una IA»: por eso ahora es una película calculada.
 - **Sobre del día:** al estilo de los premios que se golpean en otros juegos: se le va dando y cada toque puede mejorarlo de nivel o abrirlo. Uno al día. Por ahora da monedas para ese mismo día; más adelante quiere protectores de racha y otras bonificaciones. La apertura tiene que ser de lo más cuidado del juego: que se raje de verdad, que suene bien, que dé gusto.
 
 ## Empezar en una sesión nueva
@@ -63,7 +63,7 @@ La app solo carga archivos propios: nada de internet dentro del juego. Las notas
 
 `localStorage.bankrupt`, siempre a través de `clean()` en `main.js`, que aguanta partidas viejas o estropeadas. **Un campo nuevo tiene que entrar en `clean()`** (si no, se borra al abrir) y, si es del día, reiniciarse en `roll()`.
 
-`day` y `g` día y juego de hoy · `cash` para jugar · `safe` guardado en la caja · `played` jugadas · `bust` arruinado · `log` evolución del dinero · `best` mejor jugada · `x` monedas que hoy han salido de regalos (cofres y sobre) · `so` sobre de hoy (`n` nivel 0–5, `t` toques, `a` abierto, `k` clase de premio, `m` cuánto) · `hist` últimos 120 días · `r` racha (`n` días, `d` último, `ini` primero, `max` récord, `v` último visto encender, `pend` cofres sin abrir) · `q`, `qt`, `env` nota, comentario y notas por enviar · `gs` totales por juego · `ent` último día que se vio la entrada larga · `seen` juegos aprendidos · `ver` última versión vista.
+`day` y `g` día y juego de hoy · `ent` último día que vio la entrada larga y `peli` qué película era (subir el 2 de `main.js` al estrenar otra) · `cash` para jugar · `safe` guardado en la caja · `played` jugadas · `bust` arruinado · `log` evolución del dinero · `best` mejor jugada · `x` monedas que hoy han salido de regalos (cofres y sobre) · `so` sobre de hoy (`n` nivel 0–5, `t` toques, `a` abierto, `k` clase de premio, `m` cuánto) · `hist` últimos 120 días · `r` racha (`n` días, `d` último, `ini` primero, `max` récord, `v` último visto encender, `pend` cofres sin abrir) · `q`, `qt`, `env` nota, comentario y notas por enviar · `gs` totales por juego · `ent` último día que se vio la entrada larga · `seen` juegos aprendidos · `ver` última versión vista.
 
 ## Las secciones
 
@@ -80,13 +80,25 @@ Encajar la escena con la página es cosa de `V.inset()`: cada sección dice cuá
 
 ## La entrada y el menú
 
-- **Qué pasa:** cae una moneda ante las puertas, entra rodando y la cámara la sigue por la nave; cada golpe de la música enciende una lámpara; salta en silencio, se mete en la ranura, baja la palanca, y los rodillos se paran de abajo arriba formando el menú. Con el último golpe se descuelga medio cartel. La larga sale la primera vez de cada día; después, la corta (desde la ranura). Un toque la salta. En «Juegos» hay un «Ver la entrada».
-- **Un solo reloj:** `tl`, casado con la música. `TM` tiene los segundos de cada golpe de `m_intro.mp3`; si se cambia la música, se miden otra vez y se cambian ahí. Casi todo se calcula a partir de `tl`, así que saltar es adelantarlo.
-- **La nave** es un tramo de 8 unidades repetido cinco veces (los impares, reflejados), con la luz calculada en Blender y guardada en tres capas: la de su lámpara, la del tramo de atrás y la del de delante. Por eso se encienden de una en una con el resplandor que toca. Lo grande lleva mapa de luz (`casino_luz.webp`; `casino_luzf.webp` es la del último tramo, donde la tercera capa es la de la máquina) y lo menudo, la luz en los vértices (`luz0`, `luz1`). Los reflejos salen de `casino_env.jpg` corregidos con la forma de la sala.
-- **La fachada y la máquina** son fotos de Blender proyectadas sobre su propia geometría. Encima, en directo: neones, bombillas con su halo, rodillos, palanca, cartel, monedas y cartas.
-- **Los rodillos** los rellena `enMenu()` de `main.js` (título, valor, dibujo y a dónde va) y los pinta `cara()` de `entrada.js`. El de arriba usa el cartel del juego de hoy (`img/ID_cartel.webp`). Encima de cada uno hay un botón de verdad, invisible, que lo sigue. Hay cinco ventanas; una sección más pide cambiar `VENT` aquí y en `casino.py` y volver a hacer la foto.
-- **Arruinado:** la máquina se queda a media luz y el cartel parpadea (`g.ruina`).
-- **Rehacerlo:** `casino_arte.py` (alfombra, mármol, papel, madera, tapete) y `casino.py`: `prueba CÁMARA` para verlo rápido, `luz 96 1280` (40 minutos), `piezas`, `env`, `fondo 72 1250` y `puerta 56 1250` (más de media hora entre las dos) y `pega`. Los originales quedan en `~/m/cas_*`.
+- **Qué pasa.** La primera vez de cada día se ve una película de 17 segundos: la moneda gira en el aire, cae en el mármol y baila de canto, revientan las puertas, entra rodando, pasa junto a la ruleta, se lleva por delante un castillo de naipes a cámara lenta, corre vista desde arriba, salta, se cuela por la ranura y, dentro, su peso suelta los engranajes y cierra un interruptor. Con la chispa se corta a la máquina en directo: sube la luz por los arcos, giran las teclas y se clavan de una en una. El resto del día sale la corta, solo con la máquina. Un toque la salta. En Juegos se puede volver a ver.
+- **Lo que pidió:** que parezca real, que juegue con los giros de cámara, que todo gire en torno a la moneda y que nada aparezca o desaparezca porque sí. Las cartas son 52, pesan, caen y se quedan en el suelo. La máquina, los botones y los textos tienen que ser bonitos y dar gusto al tocarlos: nada de placas blancas.
+- **La película** es `juego/img/entrada.webm` (VP9, sin sonido) y se pone en un `<video>` encima del 3D. Va en un Blob porque el puente de la app no sirve trozos de archivo. Manda su reloj: `tl = currentTime`, y la música (`m_intro.mp3`, que lleva dentro los efectos de la película) se pega a él corrigiendo un 6 % la velocidad del vídeo cuando se separan. Si el vídeo falla o se atasca, sigue la máquina.
+- **El menú** es `juego/entrada.js`: la máquina son fotos de Blender proyectadas sobre su geometría con dos luces (la de la sala y la suya), y encima se mueve lo que se mueve. Hay fotos con teclas y sin ellas: las teclas llevan su trozo de foto pegado, y por eso giran y se hunden. El arco de cristal con burbujas, las bombillas, el tambor de la ventana y el cartel se pintan en directo.
+- **Las secciones** las rellena `enMenu()` de `main.js`. La ventana grande lleva el cartel del juego de hoy (`img/ID_cartel.webp`). Cada tecla tiene un dibujo que flota (arca, llama, sobre, abanico de carteles) y un marcador con el valor. Encima de cada pieza hay un botón de verdad, invisible, que la sigue. Una sección más pide otra tecla en `fortuna.py` (`TECLAS` en `arte.py`, `SITIO`) y en `TEC` de `entrada.js`, y hacer otra vez las fotos.
+- **Los tiempos** están en `TM` (`entrada.js`) y en `T` y `CORTES` (`cine.py`): son los golpes de la canción. Si se cambia uno, hay que cambiar los tres sitios (el tercero es `tools/cine_sonido.py`).
+
+### Rehacer la película
+
+Todo en `tools/modelos/`. Los originales quedan en `~/m`.
+
+1. `arte.py baraja`: la baraja. `naipes.py`: la física del castillo. `cine.py fuera`: la luz de la calle. Hace falta también `cas_luz.npz`, que sale de `casino.py luz 96 1280`.
+2. `cine.py rueda PLANOS ancho muestras cada carpeta`: los planos van de `A1` a `K`. Para probar, `cine.py rueda F 160 3 6 prev` y `revela.py hoja prev salida.jpg 160 1`: un segundo por imagen. La buena va a 460–576 de ancho con 7–8 muestras: unos 20 segundos por imagen y tres horas en total. Se salta las que ya están hechas.
+3. `revela.py video final ../../juego/img/entrada.webm 720 4500`: resplandor, color, grano y vídeo.
+4. `tools/cine_sonido.py CANCION CARPETA`: música y efectos.
+
+El truco de la velocidad: la luz de la sala está cocida y las paredes brillan con ella, así que solo se calculan de verdad los reflejos, la moneda y las cartas. `object.color` lleva cuánto le llega a cada tramo de su lámpara, de la de atrás y de la de delante.
+
+La máquina: `fortuna.py prueba todo 12 620`, `fotos 28 1280`, `icono 24`, `piezas` y `pega`. No lanzar dos Blender a la vez: con 8 GB se queda sin memoria y mata uno.
 
 ## El sobre
 
@@ -159,10 +171,11 @@ Encajar la escena con la página es cosa de `V.inset()`: cada sección dice cuá
 - **31 dic, versión 6.** El sobre del día.
 - **31 dic, versiones 7 a 10.** Entrada por el casino y menú en la tragaperras; se va la barra de pestañas.
 - **31 dic, versión 11.** Al filo, el juego del 1 de enero. El primero de la tarea automática.
+- **31 dic, versión 12.** Entrada de cine calculada con Cycles, tragaperras nueva y botones de rubí en toda la app. La nave en directo de la versión 7 desaparece.
 
 ## Pendiente y sin comprobar
 
-- **Entrada y menú en un móvil de verdad:** fluidez del recorrido, que la música empiece a la vez que la imagen y volumen de cada cosa.
+- **Entrada y menú en un móvil de verdad:** que la película se vea sin tirones, que la música vaya a la vez que la imagen, el volumen de cada cosa y la fluidez de la máquina.
 - **Idea propuesta y sin contestar:** una fortuna que no se pierda a medianoche y con la que ir restaurando el casino.
 - **Sobres:** protectores de racha y otras bonificaciones, cuando el jugador diga cuáles. Sin comprobar en un móvil: fluidez al subir de nivel (dos sobres a la vez) y volumen de los sonidos.
 - **Pararrayos:** bajar el ritmo para que se vea dónde cae cada rayo (nota del 30 dic).

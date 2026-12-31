@@ -5,7 +5,7 @@ import os, io, base64, numpy as np
 from PIL import Image, ImageFilter
 from scipy.ndimage import map_coordinates, gaussian_filter
 from playwright.sync_api import sync_playwright
-AQ = os.path.dirname(os.path.abspath(__file__)); IMG = os.path.join(AQ, '..', '..', 'juego', 'img', ''); L = os.path.join(AQ, '..', 'lib', 'fuentes')
+AQ = os.path.dirname(os.path.abspath(__file__)); IMG = os.path.join(AQ, '..', 'lib', 'texturas', ''); L = os.path.join(AQ, '..', 'lib', 'fuentes')
 rng = np.random.default_rng(5)
 def ruido(h, w, f, oct=5, per=.55):
     """ruido fractal que casa por los bordes"""
