@@ -73,5 +73,5 @@ const Core = (() => {
   addEventListener('pointermove', e => S.ptr.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), { passive: true });
   const start = () => { measure(); requestAnimationFrame(frame); };
   const lab = /^(localhost|127)/.test(location.hostname), games = [], open = async g => { if (S.game == g) return; S.game?.leave(); S.game = null; clearSparks(); if (!g.ready) { await g.load(); g.ready = true; } S.game = g; first = true; mood(g.mood); S.q = g.nit || 1; S.qt = 0; measure(); g.enter(); }; const near = (o, y = 0) => { const v = o.clone(); v.y += y; v.project(cam); return [(v.x + 1) / 2 * S.W, (1 - v.y) / 2 * S.H]; };
-  return { T, $, R, scene, cam, TAN, S, E, lerp, lin, tw, wait, glow, glowT, gold, cv, foto, pieza, entorno, escenario, vib, spark, wake, play, loop, musica, suena, setMute, tone, win, fmt, el, btn, act, say, info, val, clearSparks, big, ndc, near, start, games, open, calm, mood };
+  return { get lat() { return ac ? ac.outputLatency || ac.baseLatency || .04 : 0; }, T, $, R, scene, cam, TAN, S, E, lerp, lin, tw, wait, glow, glowT, gold, cv, foto, pieza, entorno, escenario, vib, spark, wake, play, loop, musica, suena, setMute, tone, win, fmt, el, btn, act, say, info, val, clearSparks, big, ndc, near, start, games, open, calm, mood };
 })();
