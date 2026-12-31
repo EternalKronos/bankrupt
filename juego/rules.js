@@ -42,10 +42,37 @@ const Rules = (() => {
     over(v, sp, was) { const a = new Array(15).fill(0), x = new Array(15).fill(0); a[0] = v; for (let i = 0; i < 15; i++) { x[i] = Math.max(0, (was ? was[i] : 0) + a[i] - 1); if (i < 10) { const k = G.kids(i); a[k[0]] += x[i] * (1 - sp[i]); a[k[1]] += x[i] * sp[i]; } } return x; },
     /* de cada cien veces, cuántas acaba llena cada copa */
     odds(t, was, n = 0, N = 6000, rnd = Math.random) { const p = new Array(15).fill(0); for (let i = 0; i < N; i++) { const f = G.echa(G.jarra((i + rnd()) / N, n), G.split(t, rnd), was); for (let k = 0; k < 15; k++) if (f[k] >= 1) p[k]++; } return p.map(x => x / N); },
-    pay: p => { const m = .95 / Math.max(p, .0012); return m < 1.02 ? 1 : m < 1.05 ? 1.02 : m < 10 ? Math.floor(m * 20) / 20 : m < 40 ? Math.floor(m * 2) / 2 : m < 200 ? Math.floor(m) : Math.floor(m / 5) * 5; },
+    pay: p => { const m = .95 / Math.max(p, .0012); return m < 1.02 ? 1 : m < 1.05 ? 1.02 : m < 10 ? Math.floor(m * 20) / 20 : m < 20 ? Math.floor(m * 5) / 5 : m < 40 ? Math.floor(m * 2) / 2 : m < 200 ? Math.floor(m) : Math.floor(m / 5) * 5; },
     CAE: [0, .1, .2],
     /* otra jarra: cuanto cuesta y con que riesgo se viene abajo la torre. null si no compensa */
     otra(t, was, bets, pays, n, rnd = Math.random) { const q = G.CAE[n]; if (!q) return null; const now = Object.keys(bets).reduce((a, k) => a + (was[k] >= 1 ? bets[k] * pays[k] : 0), 0), o = G.odds(t, was, n, 4000, rnd), then = Object.keys(bets).reduce((a, k) => a + bets[k] * pays[k] * o[k], 0), g = (1 - q) * then - now, cost = Math.ceil(g / .95), hit = Object.keys(bets).reduce((a, k) => a * (was[k] >= 1 ? 1 : 1 - o[k]), 1); return g > 0 && cost >= 1 && 1 - hit > .03 ? { cost, q, p: (1 - hit) * (1 - q), max: Object.keys(bets).reduce((a, k) => a + bets[k] * pays[k], 0) } : null; }
+  };
+  /* ---------------- Al filo ----------------
+     Cinco juguetes de cuerda corren hacia el borde de una mesa de 100 cm. Tres cuerdas; gana el que acabe más cerca del borde sin caerse.
+     Todo va en casillas de medio centímetro, y las probabilidades son exactas: lo que falta por correr es la suma de lo que puede dar cada cuerda. */
+  const A = {
+    L: 200, MAX: 330, M: .945, LLAVE: 1.3, ID: ['robot', 'pato', 'coche', 'rana', 'raton'], NOM: ['Robot', 'Pato', 'Coche', 'Rana', 'Ratón'],
+    /* lo que anda cada uno en una cuerda, en centímetros: [peso, media, desvío] */
+    AIRE: [[[1, 29.4, 4.4]], [[1, 30, 6.4]], [[.86, 34.5, 9.5], [.14, 9, 4]], [[.45, 21, 4.5], [.4, 34, 4.5], [.15, 47, 4.5]], [[.24, 10, 4], [.52, 30, 6], [.24, 48, 6]]],
+    /* reparto de una cuerda con la fuerza f */
+    una(i, f = 1) { const p = new Float64Array(A.MAX); let s = 0; for (let k = 2; k < A.MAX; k++) { for (const [w, m, d] of A.AIRE[i]) p[k] += w / d * Math.exp(-.5 * ((k / 2 - m * f) / (d * Math.sqrt(f))) ** 2); s += p[k]; } for (let k = 0; k < A.MAX; k++) { p[k] /= s; if (p[k] < 1e-9) p[k] = 0; } return p; },
+    suma(a, b) { const o = new Float64Array(A.L + 2); for (let i = 0; i < a.length; i++) { if (!a[i]) continue; for (let j = 0; j < b.length; j++) if (b[j]) o[Math.min(A.L + 1, i + j)] += a[i] * b[j]; } return o; },
+    saca(p, rnd = Math.random) { let x = rnd(); for (let k = 0; k < p.length; k++) if ((x -= p[k]) <= 0) return k; return p.length - 1; },
+    /* carrera nueva: pos en casillas (más un pico para desempatar), n = cuerdas dadas, f = fuerza de cada uno hoy, extra = a quién se le ha dado otra vuelta */
+    nueva(rnd = Math.random) { const f = A.AIRE.map(() => .9 + rnd() * .2), u = f.map((x, i) => A.una(i, x)); return { f, u, d: u.map(p => A.suma(p, p)), pos: [0, 0, 0, 0, 0], cae: [0, 0, 0, 0, 0], n: 0, extra: -1 }; },
+    /* reparto de dónde acabará el juguete i; la última casilla es el suelo */
+    fin(c, i, extra = c.extra) { const o = new Float64Array(A.L + 2), p = Math.floor(c.pos[i]); if (c.cae[i]) { o[A.L + 1] = 1; return o; } const q = 3 - c.n; if (q <= 0) { o[p] = 1; return o; } const u = extra == i ? A.una(i, c.f[i] * A.LLAVE) : c.u[i], r = q == 1 ? u : q == 2 ? c.d[i] : A.suma(c.d[i], c.u[i]); for (let k = 0; k < r.length; k++) o[Math.min(A.L + 1, p + k)] += r[k]; return o; },
+    /* probabilidades de las once apuestas: 0–4 gana, 5–9 se cae, 10 se caen todos */
+    prob(c, extra = c.extra) { const F = c.pos.map((_, i) => A.fin(c, i, extra)), S = A.L + 1, ac = F.map(f => f[S]), o = new Array(11).fill(0); o[10] = 1; for (let i = 0; i < 5; i++) { o[5 + i] = F[i][S]; o[10] *= F[i][S]; } for (let k = 0; k < S; k++) { for (let i = 0; i < 5; i++) { if (!F[i][k]) continue; if (c.n > 2) { let g = 1; for (let j = 0; j < 5; j++) if (j != i && !c.cae[j] && c.pos[j] > c.pos[i]) g = 0; o[i] += g * F[i][k]; continue; } /* empates a casilla: se reparten a partes iguales */ const t = [1, 0, 0, 0, 0]; for (let j = 0; j < 5; j++) if (j != i) for (let n = 4; n >= 0; n--) t[n] = t[n] * ac[j] + (n ? t[n - 1] * F[j][k] : 0); o[i] += F[i][k] * (t[0] + t[1] / 2 + t[2] / 3 + t[3] / 4 + t[4] / 5); } for (let i = 0; i < 5; i++) ac[i] += F[i][k]; } return o; },
+    pay(p) { if (p < 4e-5 || p > .91) return 0; const m = A.M / p; return m < 3 ? Math.floor(m * 50 + 1e-9) / 50 : m < 10 ? Math.floor(m * 10) / 10 : m < 20 ? Math.floor(m * 5) / 5 : m < 40 ? Math.floor(m * 2) / 2 : m < 200 ? Math.floor(m) : m < 1000 ? Math.floor(m / 5) * 5 : Math.floor(m / 50) * 50; },
+    /* corre una cuerda: devuelve cuánto anda cada uno (0 si ya se cayó) y lo apunta */
+    corre(c, rnd = Math.random) { const o = c.pos.map((p, i) => { if (c.cae[i]) return 0; const u = c.n == 2 && c.extra == i ? A.una(i, c.f[i] * A.LLAVE) : c.u[i], d = A.saca(u, rnd), a = Math.floor(p) + d + rnd() * .999; if (a >= A.L + 1) c.cae[i] = c.n + 1; const m = a - p; c.pos[i] = a; return m; }); c.n++; return o; },
+    gana(c) { let g = -1; c.pos.forEach((p, i) => { if (!c.cae[i] && (g < 0 || p > c.pos[g])) g = i; }); return g; },
+    acierta(c, k) { return k < 5 ? A.gana(c) == k : k < 10 ? !!c.cae[k - 5] : c.cae.every(Boolean); },
+    /* lo que valen ahora las apuestas hechas; b = [{ k, n, x }] */
+    vale: (b, p) => b.reduce((a, q) => a + q.n * q.x * p[q.k], 0),
+    /* precio de darle otra vuelta de llave a i antes de la última cuerda: lo que mejora tus apuestas, con su comisión */
+    llave(c, b, now, i) { if (c.n != 2 || c.extra >= 0 || c.cae[i]) return null; const s = b.reduce((a, q) => a + q.n, 0), p = A.prob(c, i), g = A.vale(b, p) - A.vale(b, now); return { cost: Math.max(1, Math.ceil(s * .03), Math.ceil(g / .94)), p, g }; }
   };
   /* RACHA: un día por cada día con alguna partida acabada. Si se salta uno, vuelve a cero. Los cofres sin abrir no se pierden.
      r = { n: días, d: último día, ini: primer día de esta racha, max: récord, v: último día que se ha visto encender, pend: [{ n, m }] } */
@@ -73,6 +100,6 @@ const Rules = (() => {
     /* un toque; cambia o y dice qué ha pasado */
     toca(o, rnd = Math.random) { if (o.a) return 'ya'; o.t++; const [s, c] = O.TOQUE[o.n], x = rnd(); if (x < s) { o.n++; return 'sube'; } if (x > 1 - c && o.t > 1) { o.a = true; Object.assign(o, O.saca(o.n, rnd)); return 'abre'; } return 'aguanta'; }
   };
-  return { D, P, G, F, O };
+  return { D, P, G, A, F, O };
 })();
 if (typeof module != 'undefined') module.exports = Rules;

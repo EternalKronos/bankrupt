@@ -1,6 +1,6 @@
 # BankRupt por dentro
 
-Lo que hace falta saber para seguir trabajando desde cualquier sesión. Última puesta al día: 31 de diciembre de 2026, versión 10.
+Lo que hace falta saber para seguir trabajando desde cualquier sesión. Última puesta al día: 31 de diciembre de 2026, versión 11.
 
 ## Qué es
 
@@ -41,8 +41,8 @@ Cada día a las 00:00 (hora de Madrid) sale un juego de apuestas distinto. Se em
 | `juego/core.js` | Lo común: imagen, cámara, tiempo, sonido, chispas, botones, `escenario`, `pieza`, `entorno` |
 | `juego/ui.js` | Dibujos de la interfaz: billete, fichas, carteles, gráfico, llama de dibujo animado |
 | `juego/main.js` | Pestañas (`pages`), partida guardada (`S`), entrar y salir, notas, guía, novedades, puente con la app |
-| `juego/rules.js` | Cuentas puras sin pantalla: `D` Dominó, `P` Pararrayos, `G` La gota, `F` racha, `O` sobre |
-| `juego/domino.js`, `pararrayos.js`, `gota.js` | Los juegos. `gota.js` es el mejor ejemplo |
+| `juego/rules.js` | Cuentas puras sin pantalla: `D` Dominó, `P` Pararrayos, `G` La gota, `A` Al filo, `F` racha, `O` sobre |
+| `juego/domino.js`, `pararrayos.js`, `gota.js`, `filo.js` | Los juegos. `gota.js` es el mejor ejemplo; `filo.js`, el de personajes que se mueven |
 | `juego/entrada.js` | La entrada por el casino y el menú de la tragaperras |
 | `juego/boveda.js`, `racha.js`, `sobre.js` | La caja fuerte, el templo del fuego y la estafeta del sobre: escenas con la misma forma que un juego |
 | `juego/img`, `juego/snd` | Escenarios renderizados, modelos `.pza`, sonidos |
@@ -101,6 +101,7 @@ Encajar la escena con la página es cosa de `V.inset()`: cada sección dice cuá
 - **Una luz que cambia de color** (la racha): dos fotos del mismo sitio, una con la luz fija y otra solo con la que cambia, en blanco. Se suman en el juego.
 - **Fuego realista:** simulación de fluidos propia sumada de frente y guardada sin color en una tira de 80 fotogramas. El simulador que trae Blender no funciona en el módulo de Python que se instala aquí.
 - **Los cofres no caducan** aunque se pierda la racha, y sus monedas valen el día en que se abren. Así pueden rescatar un día de ruina. Decisión de quien programa, contada al jugador; puede cambiar.
+- **Objetos pintados con numpy** (`filo_juguetes.py`): se despliega el juguete entero en una textura, se hornea la posición de cada punto y la pintura son dibujos en 3D (manchas, ojos, letras). Es lo que da más detalle por menos peso: unos 100 KB por juguete.
 - **Practicar no cuenta** ni para el dinero ni para la racha.
 - **La mesa se queda entre el 4 % y el 8 %** y no se dice en ningún sitio.
 - **Pararrayos y Dominó se conservan** aunque el primero tenga pegas: salen en la pestaña Juegos.
@@ -121,6 +122,8 @@ Encajar la escena con la página es cosa de `V.inset()`: cada sección dice cuá
 - En Blender, una malla abierta con las caras del revés recibe la luz por detrás: `orienta()` de `casino.py` las coloca antes de cocer. Las curvas convertidas traen las tapas sueltas.
 - El oro no tiene luz difusa: para cocer se le quita lo metálico (`difuso()`).
 - Una simulación con premios de x100 necesita muchísimas partidas: mirar el margen de error antes de tocar los pagos.
+- Al hornear la oclusión de una pieza no puede haber otra cerca: sale con manchas negras. Y si se repite un material, Blender lo llama `.001` y `Core.pieza` no lo encuentra: borrar los anteriores.
+- Con el reloj parado (`pelicula`), `js("algoAsync()")` se queda esperando para siempre: `js("void algoAsync()")`.
 - La resolución baja sola si el móvil no llega (`S.q` en `core.js`). Cada escena guarda la suya en `nit`; antes, una escena pesada dejaba borrosas a todas las demás. `prisa` en el objeto de la escena dice cuántos segundos aguanta antes de bajarla.
 
 ## Probar
@@ -132,6 +135,7 @@ Encajar la escena con la página es cosa de `V.inset()`: cada sección dice cuá
 - `MENU=larga python3 tools/prueba.py /tmp gota "exec(open('tools/pruebas/menu.py').read())"` repasa la entrada, el menú y las idas y vueltas (cuatro minutos).
 - `python3 tools/prueba.py /tmp gota "exec(open('tools/pruebas/sobre.py').read())"` repasa el sobre (dos minutos).
 - `node tools/pruebas/cuentas_gota.js` como modelo de simulación de pagos.
+- `node tools/pruebas/cuentas_filo.js 20000`: lo calculado y lo que sale, apuesta por apuesta, en cada parada de Al filo.
 - `python3 tools/paquete.py /tmp` prueba el paquete final con la partida de alguien que actualiza.
 - Mirar siempre 390×760 y 1280×760.
 
@@ -154,6 +158,7 @@ Encajar la escena con la página es cosa de `V.inset()`: cada sección dice cuá
 
 - **31 dic, versión 6.** El sobre del día.
 - **31 dic, versiones 7 a 10.** Entrada por el casino y menú en la tragaperras; se va la barra de pestañas.
+- **31 dic, versión 11.** Al filo, el juego del 1 de enero. El primero de la tarea automática.
 
 ## Pendiente y sin comprobar
 
@@ -162,4 +167,4 @@ Encajar la escena con la página es cosa de `V.inset()`: cada sección dice cuá
 - **Sobres:** protectores de racha y otras bonificaciones, cuando el jugador diga cuáles. Sin comprobar en un móvil: fluidez al subir de nivel (dos sobres a la vez) y volumen de los sonidos.
 - **Pararrayos:** bajar el ritmo para que se vea dónde cae cada rayo (nota del 30 dic).
 - Racha en un móvil de verdad: fluidez y volumen de los sonidos. El jugador aún no ha dicho nada de las versiones 4 y 5.
-- Primera madrugada de la tarea automática (31 dic): revisar que publica el juego del 1 de enero y con qué nivel.
+- **Al filo** en un móvil de verdad: fluidez (cinco juguetes con sombras en directo), volumen del ruido de la cuerda y si la última cuerda, de uno en uno, se hace larga (hay un botón «Deprisa»).
