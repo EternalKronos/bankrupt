@@ -37,9 +37,9 @@ def puerta(g, dec=None):
         H = [[(r * .55 * math.cos(b) + r * .2 * math.cos(t), r * .55 * math.sin(b) + r * .2 * math.sin(t)) for t in np.linspace(0, 2 * pi, 14)[:-1]] for b in np.linspace(0, 2 * pi, 6)[:-1]]; return at(shape('r', [L] + H, .09, m, .012, 2), (x, y, z))
     o += [anillo2(2.1, 2.42, -1.12, -.98, g['pulido']), rueda(.95, 40, g['laton'], 0, 0, -1.1), rueda(.5, 22, g['pulido'], 1.42, .1, -1.08), rueda(.5, 22, g['laton'], -1.0, 1.02, -1.08), rueda(.42, 18, g['pulido'], -1.0, -.92, -1.08), rueda(.34, 15, g['laton'], .62, -1.14, -1.12)]
     for i in range(10): a = (i + .5) / 10 * 2 * pi; o.append(box('v', 1.3, .13, .1, g['pulido'], .03, 2, loc=(1.75 * math.cos(a), 1.75 * math.sin(a), -1.05), rot=(0, 0, a)))
-    o = join('puerta', o)
-    if dec: mod(o, 'DECIMATE', ratio=dec); apply(o)   # las letras se quedan enteras
-    return join('puerta', [o] + LET)
+    aros, o = o[:4], join('puerta', o[4:])
+    if dec: mod(o, 'DECIMATE', ratio=dec); apply(o)   # las letras y los aros grandes se quedan enteros: aligerados se ven a trompicones
+    return join('puerta', [o] + aros + LET)
 def volante(g):
     o = [lathe('cubo', smooth_prof([(0, .62), (.16, .61), (.24, .55), (.26, .44), (.34, .4), (.4, .32), (.42, .2), (.34, .12), (.3, 0), (0, 0)], 4), g['laton'], 56), at(lathe('aro', [(1.0 + .075 * math.cos(a), .3 + .075 * math.sin(a)) for a in np.linspace(0, 2 * pi, 17)], g['laton'], 96), (0, 0, 0)), lathe('tapa', [(0, .665), (.09, .66), (.12, .62), (.12, .58)], g['rojo'], 32)]
     for i in range(5):
@@ -111,7 +111,7 @@ def sala(g):
 if __name__ == '__main__':
     q = sys.argv[1]; reset(int(os.environ.get('N', 24))); g = mats()
     if q == 'piezas':
-        for n, f, d in (('puerta', lambda g: puerta(g, .36), None), ('volante', volante, .6), ('cerrojo', cerrojo, None)): o = f(g); gira(o); pieza(OUT + f'boveda_{n}.pza', o, dec=d, dist=.6); bpy.data.objects.remove(o)
+        for n, f, d in (('puerta', lambda g: puerta(g, .36), None), ('volante', volante, None), ('cerrojo', cerrojo, None)): o = f(g); gira(o); pieza(OUT + f'boveda_{n}.pza', o, dec=d, dist=.6); bpy.data.objects.remove(o)
     else:
         sala(g)
         if q == 'prueba': d = join('d', [puerta(g), at(volante(g), (0, 0, .44))]); d.matrix_world = Matrix.Translation(P(0, CY, .05)) @ gira(d).matrix_world

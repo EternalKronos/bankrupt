@@ -28,7 +28,7 @@
   const rv = () => F.ver(S.r, S.day), dd = n => `${fmt(n)} ${n == 1 ? 'día' : 'días'}`, mecha = (c = '') => { const q = rv(); return UI.fuego(Math.max(1, q.n), q.hay == 'hoy' ? c : 'gris'); };
   /* lo que enseña cada rodillo del menú; al tocarlo, su acción */
   const enMenu = () => { const g = today(), q = rv(), l = salidos().slice(-3), fu = UI.llama(q.hay == 'hoy' ? F.tono(Math.max(1, q.n)).i : 9).slice(4, -1).replace(/["']/g, ''); return [
-    { t: g.name, sub: S.bust ? 'Hoy te has arruinado' : S.played ? `Sigue con ${fmt(S.cash)}` : 'Juego de hoy', imgs: [`img/${g.id}_cartel.webp`], va: () => go('hoy'), di: `Juego de hoy: ${g.name}` },
+    { t: g.name, sub: S.bust ? 'Hoy te has arruinado' : S.played ? `Sigue con ${fmt(S.cash)}` : 'Juego de hoy', imgs: [`img/${g.id}_cartel.webp`], alto: g.alto, va: () => go('hoy'), di: `Juego de hoy: ${g.name}` },
     { t: 'Banco', v: S.safe ? fmt(S.safe) : 'Vacío', viva: !!S.safe, ico: 'volante', va: () => go('banco'), di: `Banco, ${fmt(S.cash)} para jugar y ${fmt(S.safe)} en la caja` },
     { t: 'Racha', v: S.r.pend.length ? 'Cofre' : q.n ? dd(q.n) : 'Apagada', viva: q.hay == 'hoy' || !!S.r.pend.length, imgs: [fu], tira: 20, va: () => go('racha'), di: q.n ? `Racha, ${dd(q.n)}` : 'Racha' },
     { t: 'Correo', v: S.so.a ? 'Mañana' : '1 sobre', viva: !S.so.a, imgs: [`img/sobre_t${S.so.n}.webp`], va: () => S.so.a ? toast('Mañana llega otro sobre') : go('sobre'), di: S.so.a ? 'Correo, mañana llega otro sobre' : 'Correo, un sobre por abrir', aqui: S.so.a },

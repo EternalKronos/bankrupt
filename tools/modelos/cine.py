@@ -138,37 +138,65 @@ def hace_cartas(col, n=52, w=.82, h=1.146):
         o.rotation_mode = 'QUATERNION'; r.append(o)
     return r
 # ------------------------------------------------------------------ el tiempo, la moneda y la cámara de cada plano
-FPS = 30; RM = .41; YC = 16.; IMP = 8.83; YI = YC - .92 - RM
+FPS = 30; RM = .41; YC = 16.; IMP = 8.83; YI = YC - .52 - RM
 T = dict(golpe=2.83, puerta=4.83, lamp=(4.83, 5.83, 6.83, 7.83), castillo=IMP, picado=11.33, baja=12.83, salto=13.83, ranura=15.7, fin=17.31)
 CORTES = [('A1', 0., 1.4), ('A2', 1.4, 2.83), ('B', 2.83, 4.83), ('C', 4.83, 6.83), ('D', 6.83, 7.83), ('E', 7.83, 8.83), ('F', 8.83, 11.33), ('G', 11.33, 12.83), ('H', 12.83, 13.83), ('I', 13.83, 15.03), ('J', 15.03, 15.73), ('K', 15.73, 17.33)]
 cl = lambda x, a=0., b=1.: max(a, min(b, x)); lerp = lambda a, b, k: a + (b - a) * k
 def ss(a, b, x): x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x)
 def ss5(a, b, x): x = cl((x - a) / (b - a)); return x ** 3 * (x * (6 * x - 15) + 10)
 V = lambda *a: Vector(a); vl = lambda a, b, k: V(*a).lerp(V(*b), k)
-def ritmo(t): return 1. if t < IMP + .03 else lerp(1, .13, ss(IMP + .03, IMP + .13, t)) + .07 * ss(9.6, 10.8, t) + (1 - .2) * ss(10.75, 11.5, t)
+# --- cada movimiento sale de una cuenta con gravedad y con el punto de apoyo: la moneda nunca se hunde ni se mueve nada antes de que lo toque
+from scipy.interpolate import CubicSpline, CubicHermiteSpline, PchipInterpolator
+GM = .0411; GC = 15.   # medio grueso de la moneda; gravedad de la caída y del salto
+QZ = lambda a: Quaternion((0, 0, 1), a); QX = lambda a: Quaternion((1, 0, 0), a); QY = lambda a: Quaternion((0, 1, 0), a)
+def apoyo(la): return RM * abs(math.cos(la)) + GM * abs(math.sin(la))   # altura del centro cuando el canto toca el suelo con la moneda inclinada
+def ritmo(t): return 1. if t < IMP + .02 else lerp(1, .18, ss(IMP + .02, IMP + .12, t)) + .32 * ss(9.5, 10.7, t) + .50 * ss(10.7, 11.45, t)
 _N = 6000; _ta = np.linspace(IMP, IMP + 6, _N + 1); _tau = np.concatenate([[0], np.cumsum([ritmo(x) for x in _ta[:-1]])]) * (6 / _N)
 def tau(t): return float(np.interp(t, _ta, _tau)) if t > IMP else t - IMP
-VEL = (32.0 - YI) / tau(T['salto'])
-def ymon(t):
-    """avance de la moneda mientras rueda"""
-    if t < T['puerta']: u = t - T['golpe'] - .72; return -9.3 + (.5 * 2.42 * max(0, u) ** 2 if t > T['golpe'] else 0) + .55 * ss(T['golpe'], T['golpe'] + .72, t)
-    y0 = ymon(T['puerta'] - 1e-6); v0 = 2.42 * (2 - .72); D = IMP - T['puerta']; h = cl((t - T['puerta']) / D)
-    if t <= IMP: v1 = VEL; return (2 * h ** 3 - 3 * h ** 2 + 1) * y0 + (h ** 3 - 2 * h ** 2 + h) * D * v0 + (-2 * h ** 3 + 3 * h ** 2) * YI + (h ** 3 - h ** 2) * D * v1
-    return YI + VEL * tau(t)
-QZ = lambda a: Quaternion((0, 0, 1), a); QX = lambda a: Quaternion((1, 0, 0), a); QY = lambda a: Quaternion((0, 1, 0), a)
-def bez(p, u): a, b, c, d = [V(*q) for q in p]; k = 1 - u; return a * k ** 3 + b * 3 * k * k * u + c * 3 * k * u * u + d * u ** 3
-SAL = [(0, 32.0, RM), (0, 32.5, 6.6), (0, 33.0, 2.5), (0, 34.32, 1.98)]
+YS = 34.4 - 1.99 - math.sqrt(RM ** 2 - (RM - .2) ** 2)   # donde el canto da contra el primer escalón de la máquina: ahí salta
+YP = -4.1 - RM   # donde da contra la puerta
+_ts = tau(T['salto']); _ye = CubicHermiteSpline([T['puerta'], 6.83, 7.83, IMP], [YP, 3.1, 8.9, YI], [3.3, 5.2, 6.1, 5.5]); _k = [0, .3, .95, 1.6]; _yk = [YI, YI + 1.3, YI + 3.6, YI + 6.6]; _v = (YS - _yk[3]) / (_ts - 1.6); _yc = CubicHermiteSpline(_k + [_ts], _yk + [YS], [5.5, 3.6, 3.9, _v, _v])   # al reventar el castillo pierde velocidad
+def ymon(t): return float(_ye(t)) if t <= IMP else float(_yc(min(_ts, tau(t))))
+_fx = CubicSpline([-6, -4, -1.5, 3, 7.5, 11.5, 14.4, 16.3, 18.2, 20.8, 24.6, 28.2, 30.4, 31.4, 32.06, 34], [0, 0, .02, .34, .1, -.52, -.52, .06, .5, .42, -.5, .3, .05, 0, 0, 0])   # el camino por la alfombra, en eses
+_yy = np.linspace(-6, 34, 8001); _arco = np.concatenate([[0], np.cumsum(np.hypot(np.diff(_yy), np.diff(_fx(_yy))))])
+def inclina(y):
+    """se tumba hacia dentro de la curva, como una bici; en el castillo, un poco más"""
+    d, c = float(_fx(y, 1)), float(_fx(y, 2)); return -1.9 * c / (1 + d * d) ** 1.5 + .34 * math.exp(-((y - 15.7) / 1.1) ** 2)
+# la caída: tiempo propio s (0 = primer golpe). Bota tres veces, gira de pie como una peonza y, al perder giro, echa a rodar
+ALT = 5.2 - RM; TC = math.sqrt(2 * ALT / GC); _r0 = 2 * TC / (T['golpe'] - 1.4) - 1
+_ss = np.linspace(-TC - .05, 2.05, 8401); _bot = []; _q = 0.; _vb = GC * TC * .42
+for _ in range(4): _bot.append((_q, _vb)); _q += 2 * _vb / GC; _vb *= .36
+_quieta = _q
+def hueco(s):
+    """a qué altura del suelo está el canto"""
+    if s < 0: return ALT - .5 * GC * (s + TC) ** 2 if s > -TC else ALT
+    for a, v in _bot:
+        if s < a + 2 * v / GC: return max(0., v * (s - a) - .5 * GC * (s - a) ** 2)
+    return 0.
+def _om(s): return 11.5 if s < 0 else 10.5 if s < _bot[1][0] else 9.6 if s < _quieta else 9.4 * max(0, 1 - (s - _quieta) / (1.86 - _quieta)) ** 1.5
+_vy = np.interp(_ss, [-TC - .1, 0, .001, .9, 1.35, 2.05], [1.75, 1.75, 1.6, 1.7, 2.6, 3.35]); _h = _ss[1] - _ss[0]; _sy = np.cumsum(_vy) * _h; _sy += YP - np.interp(2., _ss, _sy); _yaw = np.cumsum([_om(x) for x in _ss]) * _h; _yaw += -pi / 2 - _yaw[-1]
+def _lam(s): return .13 if s < 0 else .17 * math.exp(-1.5 * s) * math.cos(14.5 * s + .7) * (1 - ss(1.5, 1.95, s))
+_mira = np.stack([np.cos(_yaw), np.sin(_yaw)], -1); _rue = np.cumsum(np.where(_ss < _quieta, 0, _vy * -_mira[:, 1])) * _h * ss(0, 1, 1.) / RM; _rue -= _rue[-1]
+def de_s(t):
+    """tiempo propio de la caída: arranca a cámara lenta y llega al suelo a velocidad de verdad"""
+    if t >= T['golpe']: return t - T['golpe']
+    u = (t - 1.4) / (T['golpe'] - 1.4); D = T['golpe'] - 1.4; return -TC + D * (_r0 * u + (1 - _r0) * (u ** 3 - u ** 4 / 2)) if u > 0 else -TC + _r0 * (t - 1.4)
+# el salto a la ranura: golpe contra el escalón, vuelo libre y adentro
+SV = (3.0, 6.36); YR = 34.25; SILL = 1.55; _js = PchipInterpolator([T['salto'] - .01, T['salto'], 13.93, 14.35, 15.03, 15.4, 15.73, 15.9], [0, 0, .07, .23, .47, .625, .87, 1.02]); GS = 12.
+def salto(t):
+    """(y, z, tiempo de vuelo)"""
+    s = float(_js(t)); y = YS + SV[0] * s; z = apoyo(0) + SV[1] * s - .5 * GS * s * s; d = y + RM - YR
+    if d > 0: c = math.sqrt(max(0, RM ** 2 - max(0, RM - d) ** 2)); z = min(max(z, SILL + c + .004), SILL + .86 - c - .004) if s < .56 or 1 else z
+    return y, z, s
+def rodando(y): la = inclina(y); d = float(_fx(y, 1)); g = -pi / 2 - math.atan(d); k = RM * -math.sin(la); return V(float(_fx(y)) - math.sin(g) * k, y + math.cos(g) * k, apoyo(la)), QZ(g) @ QX(la) @ QY(-(float(np.interp(y, _yy, _arco)) - float(np.interp(YP, _yy, _arco))) / RM)
 def moneda_en(t, n=None):
     """(posición, giro). La moneda tiene el eje en y y la cara hacia -y"""
-    if t < T['golpe']:
-        if n == 'A1' or t < 1.4 and n != 'A2': return V(0, -9.3, 5.2), QZ(-.42 + .5 * t) @ QX(.16 - .2 * t)
-        u = max(0, t - 1.4); D = T['golpe'] - 1.4; z = lerp(5.2, RM, (.18 * u / D + .82 * (u / D) ** 2)); return V(0, -9.3, z), QZ(-pi / 2 - .75 * (1 - u / D)) @ QX(0) @ QY(-6.2 * (1 - u / D)) @ QX(2 * pi * 1.5 * (1 - (u / D)) ** 1.15)
-    y = ymon(t); a = t - T['golpe']
+    if n == 'A1' or t < 1.4 and n != 'A2': return V(0, -9.3, 5.2), QZ(-.42 + .5 * t) @ QX(.16 - .2 * t)
     if t < T['puerta']:
-        h = 1.05 * 4 * (a / .46) * (1 - a / .46) if a < .46 else .24 * 4 * ((a - .46) / .24) * (1 - (a - .46) / .24) if a < .7 else 0; u = cl(a / 1.35); yaw = -pi / 2 - 2 * pi * 2 * (1 - (1 - u) ** 2.2) ; lad = .16 * math.exp(-a * 1.6) * math.sin(a * 17); return V(.12 * math.sin(a * 5) * math.exp(-a * 1.8), y, RM + h), QZ(yaw) @ QX(0) @ QY(-(y + 9.3) / RM) if lad == 0 else QZ(yaw) @ QX(lad) @ QY(-(y + 9.3) / RM)
+        s = de_s(max(1.34, t)); la = _lam(s); g = float(np.interp(s, _ss, _yaw)); y = float(np.interp(s, _ss, _sy)); k = ss(_bot[1][0], _quieta, s) * RM * -math.sin(la); return V(-math.sin(g) * k, y + math.cos(g) * k, hueco(s) + apoyo(la)), QZ(g) @ QX(la) @ QY(float(np.interp(s, _ss, _rue)))
     if t < T['salto']:
-        e = ss(5.1, 6.2, t) * (1 - ss(7.9, 8.7, t)) + 1.05 * ss(11.4, 12.0, t) * (1 - ss(12.7, 13.7, t)); f = lambda q: .5 * math.sin(q * .42) * e; dx = (f(y + .05) - f(y - .05)) / .1; return V(f(y), y, RM), QZ(-pi / 2 - math.atan(dx)) @ QX(-dx * lerp(.9, 2.3, ss(11.3, 11.8, t))) @ QY(-(y + 9.3) / RM)
-    u = (t - T['salto']) / (T['ranura'] - T['salto']); w = lerp(u, .5 + .5 * math.copysign(abs(2 * u - 1) ** 1.5, 2 * u - 1), .75); p = bez(SAL, w); g0 = -(32.0 + 9.3) / RM; k = ss(.05, .8, u); return p, QZ(-pi / 2 + 2 * pi * 1 * ss(.02, .86, u)) @ QX(.5 * math.sin(pi * cl(u / .85)) ** 2) @ QY(g0 - 5.5 * (1 - (1 - u) ** 2))
+        return rodando(ymon(t))
+    y, z, s = salto(t); u = cl(s / .56); r0 = -(float(np.interp(YS, _yy, _arco)) - float(np.interp(YP, _yy, _arco))) / RM; return V(0, y, z), QZ(-pi / 2 + 2 * pi * u) @ QX(.42 * math.sin(pi * u) ** 1.5) @ QY(r0 - 7.5 * s)
 def temblor(t, k=1.):
     r = V(math.sin(t * 5.1) + .6 * math.sin(t * 11.3 + 1), math.sin(t * 4.3 + 2) + .5 * math.sin(t * 9.1), math.sin(t * 5.9 + 4) + .6 * math.sin(t * 12.7 + 3)) * .006 * k
     for h, f in ((T['golpe'], .035), (T['puerta'], .05), (IMP, .06), (T['ranura'], .02)):
@@ -179,18 +207,18 @@ def camara_en(t, n=None):
     """(posición, a dónde mira, giro, ángulo vertical, distancia de enfoque o None, abertura)"""
     c, _ = moneda_en(t, n if n in ('A1', 'A2') else None); n = n or next((k for k, a, b in CORTES if a <= t < b), 'K')
     if n == 'A1': u = ss(-.25, 1.4, t); p = V(-.34, -.78, .42).lerp(V(.3, -1.35, -.12), u); l = V(-.2, 0, .27).lerp(V(.02, 0, .0), ss(.0, 1.3, t)); return c + p, c + l, lerp(.34, -.06, u), 38, None, .9 
-    if n == 'A2': u = max(0, (t - 1.4) / 1.43); a = lerp(-pi / 2 - .5, -pi / 2 + .3, ss(0, 1, u)); z = lerp(5.75, .34, u ** 1.7 * (1.6 - .6 * u)); return orbita(c, lerp(2.3, 2.6, u), a, z), c + V(0, 0, lerp(-.25, .25, ss(.2, 1, u))), lerp(-.3, .1, ss(0, 1, u)), 52, None, 2.
+    if n == 'A2': u = max(0, (t - 1.4) / 1.43); a = lerp(-pi / 2 - .5, -pi / 2 + .3, ss(0, 1, u)); z = lerp(5.75, .34, ss(-.05, .93, u)); q = c.z - lerp(.2, .95, ss(.3, .7, u)); q = .5 * (q + .55 + math.sqrt((q - .55) ** 2 + .35)); return orbita(c, lerp(2.3, 2.6, u), a, z), V(c.x, c.y, q), lerp(-.3, .1, ss(0, 1, u)), 52, None, 2.   # en el suelo, la cámara espera a que la moneda entre en cuadro y golpee
     if n == 'B': u = t - T['golpe']; a = -pi / 2 + .3 - (2 * pi + .3) * (.55 * ss(.05, 1.95, u) + .45 * ss(.0, 2., u) ** .9); r = lerp(2.6, 2.1, ss(0, .7, u)) + .5 * ss(1.2, 2, u); return orbita((c.x * .5, c.y, 0), r, a, lerp(.34, .62, ss(.2, 1, u)) - .2 * ss(1.2, 2., u)), V(c.x * .5, c.y + .9 * ss(1.1, 2., u), lerp(.6, .62, u) + .75 * ss(1.1, 2., u)), .12 * math.sin(pi * cl(u / 1.8)), 56, None, 2.6
     if n == 'C':
         u = t - T['puerta']; fi = pi * (.35 * ss(.35, 2.0, u) + .65 * ss(.55, 1.8, u)); k = math.sin(fi); z = lerp(.42, .62, ss(0, .5, u)) + 1.75 * k ** 1.4 - .1 * ss(1.4, 2, u); p = V(c.x * .5 - 1.0 * k, c.y - (2.6 - .3 * ss(0, .5, u) + .9 * ss(1.1, 2., u)) * math.cos(fi), z)
         ade = ss(.35, 1.0, u); l = V(c.x * lerp(.4, 1, ade), c.y + lerp(1.0, .1, ade), lerp(1.37, 1.95, ss(0, .4, u)) * (1 - ade) + .45 * ade + 1.05 * ss(1.35, 2., u)); return p, l, -.22 * math.sin(pi * ss(.3, 1.9, u)), 56 + 16 * math.sin(pi * cl(u / 1.5)), None, 3.2
     if n == 'D': u = t - 6.83; p = V(4.75, 5.3, 2.15).lerp(V(4.2, 6.6, 2.75), ss(0, 1, u)); m = V(3.5, 6.85, 1.45); k = ss(.02, .55, u); l = m.lerp(c + V(.4, .25, .1), k); return p, l, lerp(.2, -.1, u), lerp(46, 40, u), lerp((m - p).length, (c - p).length, ss(.12, .55, u)), 1.1
-    if n == 'E': u = (t - 7.83); p = V(.5, YC + 4.9, .5).lerp(V(.12, YC + 4.2, .58), u); d = lerp((c - p).length, 4.6, ss(.45, .95, u)); return p, V(0, YC, lerp(2.35, 1.75, ss(0, 1, u))), lerp(-.05, .03, u), 62, d, 1.6
-    if n == 'F':
-        u = (t - IMP) / 2.5; a = pi / 2 + (pi + .06) * ss(-.02, 1.0, u); r = 4.2 - .75 * math.sin(pi * cl(u * 1.02)) ** 1.2; z = lerp(.58, 1.15, ss(0, .35, u)) + 1.2 * math.sin(pi * cl(u)) - .05 * u; q = V(0, YC + .05, lerp(1.6, 1.0, ss(0, .4, u))).lerp(V(c.x, c.y + .4, .75), ss(.4, 1, u)); w = ss(.82, 1.0, u); p = orbita((0, YC + .3, 0), r, a, z); return p, q, .3 * math.sin(pi * cl(u)) , 62 + 6 * math.sin(pi * u), max(1.2, (V(0, YC, 1.2) - p).length - .35), 2.4
+    if n == 'E': u = (t - 7.83); p = V(.55, YC + 4.9, .5).lerp(V(-.36, YC + 4.2, .56), ss(0, 1, u)); d = lerp((c - p).length, 4.4, ss(.55, 1., u)); return p, V(-.25 * ss(.2, 1, u), YC, lerp(2.35, 1.5, ss(0, 1, u))), lerp(-.05, .04, u), 62, d, 1.8   # acaba mirando por el túnel de cartas por el que llega la moneda
+    if n == 'F':   # delante de la moneda: se la ve venir, romper las cartas y salir hacia la cámara, que sube, gira y la deja pasar
+        u = (t - IMP) / 2.5; a = pi / 2 + .085 - .9 * ss(.02, 1.05, u); r = 4.2 - .6 * ss(0, .9, u); z = .56 + 1.94 * ss(.15, .85, u); k = ss(.3, .85, u); p = orbita((0, YC, 0), r, a, z); q = V(-.25 * (1 - ss(0, .5, u)), YC, 1.5 - .1 * ss(.1, .5, u)).lerp(V(c.x, c.y - .5 + .3 * ss(.8, 1, u), .95), k); return p, q, .04 - .34 * math.sin(pi * cl(u)) * ss(.0, .3, u), 62 + 5 * math.sin(pi * u) - 5 * k, lerp(max(1.2, (V(0, YC + .4, 1.2) - p).length - .3), (c - p).length - .2, ss(.3, .6, u)), 2.4
     if n == 'G': u = (t - 11.33) / 1.5; g = lerp(.0, 1.9, ss(0, 1, u)); h = lerp(7.3, 2.1, ss(.1, 1, u)); w = ss(.35, 1, u); p = V(c.x * .6, c.y - lerp(.3, 2.7, w), h); return p, V(c.x, c.y + lerp(.9, .6, w), lerp(0, .6, w)), lerp(-1.25, .0, ss(0, .95, u)), lerp(60, 66, u), None, 5
     if n == 'H': u = t - 12.83; p = V(c.x * .7 - .5 * math.cos(u * 2.2), c.y - lerp(2.7, 2.0, ss(0, 1, u)), lerp(2.1, .3, ss(-.45, .6, u))); return p, V(c.x * .6, c.y + 2.4, lerp(.75, 1.9, ss(0, 1, u))), lerp(0, .13, ss(.1, .9, u)), lerp(66, 80, ss(0, .9, u)), None, 5
-    if n == 'I': u = (t - 13.83) / 1.2; a = lerp(-pi / 2 - .35, -pi / 2 - 2.55, ss(0, 1, u)); return orbita((0, c.y, 0), lerp(1.95, 1.5, ss(0, .7, u)), a, lerp(.35, 3.3, ss(-.05, 1.0, u))), c + V(0, 0, lerp(.5, .0, ss(0, .5, u))), lerp(.1, -.3, ss(0, 1, u)), lerp(72, 52, ss(0, .7, u)), None, 1.4
+    if n == 'I': u = (t - 13.83) / 1.2; a = lerp(-pi / 2 - .35, -pi / 2 - 2.0, ss(0, 1, u)); return orbita((0, c.y, 0), lerp(1.95, 1.55, ss(0, .7, u)), a, lerp(.35, 2.95, ss(.05, 1.0, u))), c + V(0, 0, lerp(.5, .0, ss(0, .5, u))), lerp(.1, -.3, ss(0, 1, u)), lerp(72, 52, ss(0, .7, u)), None, 1.4
     if n == 'J': u = (t - 15.03) / .7; p = V(-1.75, 32.35, 2.9).lerp(V(-.95, 33.05, 2.12), ss(0, .95, u)); return p, V(0, 33.75, 2.45).lerp(V(0, 34.2, 1.98), ss(0, .8, u)), lerp(-.22, .02, ss(0, 1, u)), lerp(50, 40, u), (V(0, 34.2, 1.98) - p).length, 1.6
     return dentro_cam(t)
 def dentro_cam(t): return V(0, -4, 0), V(0, 0, 0), 0, 50, None, 4
@@ -224,6 +252,7 @@ class Mundo:
             for k in range(NB - 1):
                 e = -1 if k % 2 else 1
                 for loc, w, r in (((0, 8 * k, 8.2), 900, .7), ((0, 8 * k, 9.4), 350, .4), ((4.3, 8 * k, 3.6), 110, .5), ((-4.3, 8 * k, 3.6), 110, .5)): l = enlaza(point(loc, w * 1.5, '#ffe4bd', r), s.dyn); s.lam.append((l, k + 1, w * 1.5))
+            [enlaza(area(q, (0, YC, 1.1), .9, w, c_), s.dyn) for q, w, c_ in (((.9, YC + 5.4, .9), 62, '#ffd9a6'), ((4.6, YC + 1.4, 2.6), 32, '#ffe0b8'))]
             s.bol = [bolas('bola', [(0, 0, 0)], .042, mat('marfil', '#fff6e2', .12, coat=.6), 20, 12) for _ in range(4)]; [mv(b, s.dyn) for b in s.bol]
         if 'calle' in partes:
             z = np.load(TALLER + 'cine_fuera.npz'); import pyoidn; a, b = fachada(M); a.data.uv_layers.new(name='LM'); a.data.uv_layers['LM'].data.foreach_set('uv', z['uv']); q = pyoidn.denoise(np.ascontiguousarray(z['fuera'], np.float32), hdr=True, filter_type='RTLightmap') @ LUM; lm = imagen(np.stack([q, 0 * q, 0 * q], -1), 'lm_f'); [a.data.materials.__setitem__(i, cocida(m, lm, .7 if m.name.startswith('losa') else 0)) for i, m in enumerate(a.data.materials)]; a.color = (1, 0, 0, 1); b.color = (1, 0, 0, 1); lu = dict(bombilla=brilla('bf', '#ffcf86', 10), luz=brilla('lf', '#ffb45e', 2.4)); [b.data.materials.__setitem__(i, lu[m.name.split('.')[0]]) for i, m in enumerate(b.data.materials)]; s.calle = [a, b]
@@ -263,7 +292,7 @@ class Mundo:
                 for i, o in enumerate(s.boq): o.color = (ss(14.85 + .09 * i, 14.9 + .09 * i, t), 0, 0, 1); clave(o, 'color', f)
                 s.lboq.data.energy = 14 * ss(14.85, 15.3, t); clave(s.lboq.data, 'energy', f)
             if s.cartas:
-                w = max(0, tau(t) * VEL / 5.4) if t > IMP else 0; x = min(len(s.cC) - 1.001, w / naipes.DT); a = int(x); k = x - a; C = s.cC[a] * (1 - k) + s.cC[a + 1] * k; B = s.cB[a] * (1 - k) + s.cB[a + 1] * k
+                w = max(0, tau(t)) if t > IMP else 0; x = min(len(s.cC) - 1.001, w / naipes.DT); a = int(x); k = x - a; C = s.cC[a] * (1 - k) + s.cC[a + 1] * k; B = s.cB[a] * (1 - k) + s.cB[a + 1] * k
                 for i, o in enumerate(s.cartas):
                     q = Matrix(s.cR[a, i].tolist()).to_quaternion().slerp(Matrix(s.cR[a + 1, i].tolist()).to_quaternion(), k)
                     if qc[i] and qc[i].dot(q) < 0: q.negate()
@@ -297,6 +326,11 @@ if __name__ == '__main__' and sys.argv[1] == 'rueda':   # rueda PLANOS ancho mue
     if sys.argv[2] == 'K': rueda_dentro(*map(int, sys.argv[3:6]), sys.argv[6], *[float(x) for x in sys.argv[7:9]]); sys.exit()
     pl = sys.argv[2].split(','); w, n, c = map(int, sys.argv[3:6]); d = sys.argv[6]; ex = [float(x) for x in sys.argv[7:9]]; partes = set().union(*[GRUPO[p] for p in pl]); t = time.time(); m = Mundo(partes, 'A1' in pl or 'I' in pl); print('mundo', round(time.time() - t), flush=True)
     for p in pl: m.plano(p, w, n, c, d, *ex)
+def castillo(verb=True, **k):
+    """la física del castillo con el camino de la moneda de esta película"""
+    def pose(t): p, q = rodando(float(_yc(max(0, min(t, _ts))))); return np.array(p) - (0, YC, 0), np.array(q.to_matrix())
+    return (*naipes.simula(pose, RM, GM, verb=verb, **k), pose)
+if __name__ == '__main__' and sys.argv[1] == 'castillo': castillo()
 if __name__ == '__main__' and sys.argv[1] == 'fuera': reset(48); coce_fuera()
 if __name__ == '__main__' and sys.argv[1] == 'tiempo':
     s = reset(16); world('#000000', 0); M = mats(); M['cristal'] = mat('cristal'); t = time.time(); nv = Nave(M); print('nave', round(time.time() - t, 1)); ajustes(16); nv.pon_luz([.4, 1, 1, 1, 1, 1, 0])

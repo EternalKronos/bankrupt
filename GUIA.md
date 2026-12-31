@@ -24,7 +24,7 @@ Cada día a las 00:00 (hora de Madrid) BankRupt estrena un juego. Quien lea esto
 5. **Modelos** en `tools/modelos/ID.py` con `bl.py` (ver «Modelos»). Ver cada render antes de seguir.
 6. **Código** en `juego/ID.js` (ver «Un juego por dentro»).
 7. **Probar** con `tools/prueba.py` en 390×760 y 1280×760: la página del juego, cómo queda su cartel en el rodillo grande del menú (`MENU=1`; el nombre tapa la mitad de abajo), apostar, ganar, perder, arruinarse, la partida guiada entera y volver atrás a mitad. Mirar las fotos con ojo crítico y corregir lo que chirríe. Repetir hasta que esté al nivel de La gota.
-8. **Cartel**: `python3 tools/cartel.py ID`.
+8. **Cartel**: `python3 tools/cartel.py ID`. En la ventana del menú solo cabe una franja y el nombre tapa su mitad de abajo: `alto` en su ficha de `juego/dias.js` (0 arriba, 1 abajo) elige la franja en la que se ve lo bueno.
 9. **Apuntarlo** en `juego/dias.js` (fecha y ficha) y en JUEGOS.md. Subir `v` en `juego/version.js` con una nota que no destripe el juego, y pasar la versión anterior a la cabeza de `antes` (así quien se la salta ve sus novedades).
 10. **Publicar**: `python3 tools/construir.py parche`, `git add -A`, commit y `git push` a `main`. Antes del commit, `python3 tools/paquete.py /tmp` (tiene que acabar en «Paquete correcto»); después del push, `python3 tools/verifica.py`, que espera a GitHub y comprueba archivo por archivo.
 

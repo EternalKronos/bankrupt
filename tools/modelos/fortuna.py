@@ -155,6 +155,12 @@ def luz_maquina(f=1.):
 def emite_f(M, **k):
     COL = dict(bombilla='#ffc070', neon='#ff6a1e', vid_a='#ffa030', vid_r='#d8202c', vid_t='#1d9aa6', vid_m='#ffe0a0', vic_a='#ffa030', vic_r='#d8202c', vic_t='#1d9aa6', vic_m='#ffe0a0', rubi='#c4122a')
     for n, e in k.items(): b = M[n].node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = lin(COL[n]); b.inputs['Emission Strength'].default_value = e
+RECT = (.23, .25, .77, .60)   # trozo de la foto donde están las teclas y el botón: va aparte y con más detalle (igual en entrada.js)
+def grab_r(w, n, rec=None):
+    """como grab, con la foto entera a w de ancho; rec (x0, y0, x1, y1 desde abajo) calcula solo ese trozo"""
+    s = bpy.context.scene; h = round(w * 1.6); s.render.resolution_x, s.render.resolution_y = w, h; s.render.film_transparent = False; s.cycles.samples = n; s.render.use_border = s.render.use_crop_to_border = bool(rec)
+    if rec: s.render.border_min_x, s.render.border_min_y, s.render.border_max_x, s.render.border_max_y = rec
+    p = f'/tmp/r{os.getpid()}.exr'; s.render.image_settings.file_format = 'OPEN_EXR'; s.render.image_settings.color_depth = '32'; s.render.filepath = p; bpy.ops.render.render(write_still=True); im = bpy.data.images.load(p); a = np.empty(im.size[0] * im.size[1] * 4, np.float32); im.pixels.foreach_get(a); r_ = a.reshape(im.size[1], im.size[0], 4)[::-1].copy(); bpy.data.images.remove(im); os.remove(p); return r_
 CAM = ((0, -13.4, 6.4), (0, 0, 6.95), 62)
 if __name__ == '__main__' and len(sys.argv) > 1:
     modo = sys.argv[1]
@@ -175,7 +181,7 @@ if __name__ == '__main__' and len(sys.argv) > 1:
             maq = i % 2; capa(A + B, B if maq else A); nv.pon_luz([0, 0, 0, 0, 0, 0, .8] if maq else [0, .5, .8, 1, 1, 1, 0]); [q.__setattr__('hide_render', i < 2) for q in [r['boton'], *r['teclas'].values()]]
             emite_f(M, bombilla=9 * maq, neon=2.2 * maq, rubi=.3 * maq, **{f'vid_{b}': 0 if maq else .75 for b in 'artm'}, **{f'vic_{b}': .9 * maq for b in 'artm'})
             for m in esm: m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = .6 * maq
-            np.save(TALLER + f'for_{i}.npy', grab(w, round(w * 1.6), n)[..., :3].astype(np.float16)); print('foto', i, flush=True)
+            np.save(TALLER + f'for_{i}.npy', (grab_r(round(w * 1.3), n, RECT) if i > 1 else grab_r(w, n))[..., :3].astype(np.float16)); print('foto', i, flush=True)
     if modo == 'piezas':
         LIG = True; reset(8); world('#ffffff', 1); M = mats_f(); o, l, mo = cuerpo(M); f, _ = fondo(M); mo.location.y = 0 if 0 else mo.location.y; a = join('todo', o + f + [mo]); pieza(IMG + 'fortuna_cuerpo.pza', a, False, dec=.2); bpy.data.objects.remove(a); b = join('luces', l); pieza(IMG + 'fortuna_luces.pza', b, False); bpy.data.objects.remove(b)
         t = join('tecla', [frente(shape('tb', [rect(-TWU / 2 + .015, TWU / 2 - .015, -THU / 2 + .015, THU / 2 - .015, .15)], .36, M['oro_s'], .03, 2), .13)]); pieza(IMG + 'fortuna_tecla.pza', t, False); bpy.data.objects.remove(t); b = boton(M); b.location = (0, 0, 0); bpy.context.view_layer.update(); pieza(IMG + 'fortuna_boton.pza', b, False, dec=.06)
@@ -187,4 +193,4 @@ if __name__ == '__main__' and len(sys.argv) > 1:
         a = np.concatenate(fr, 1); al = np.clip(a[..., 3:], 0, 1); a = a.copy(); a[..., :3] = np.where(al > .003, a[..., :3] / np.maximum(al, .003), 0); save(a, IMG + 'fortuna_arca.webp', 1.1, 88, True, True)
     if modo == 'pega':
         from PIL import Image
-        for i, n in enumerate(('sala', 'luz', 'sala_t', 'luz_t')): q = np.sqrt(np.clip(np.load(TALLER + f'for_{i}.npy').astype(np.float32) / 4., 0, 1)); im = Image.fromarray((q * 255 + .5 + (np.random.rand(*q.shape) - .5) * .8).clip(0, 255).astype(np.uint8)); im.save(IMG + f'fortuna_{n}.webp', quality=86, method=6); print(n, im.size, os.path.getsize(IMG + f'fortuna_{n}.webp') // 1024, 'KB')
+        for i, n in enumerate(('sala', 'luz', 'sala_t', 'luz_t')): q = np.sqrt(np.clip(np.load(TALLER + f'for_{i}.npy').astype(np.float32) / 4., 0, 1)); im = Image.fromarray((q * 255 + .5 + (np.random.rand(*q.shape) - .5) * .8).clip(0, 255).astype(np.uint8)); im.save(IMG + f'fortuna_{n}.webp', quality=88, method=6); print(n, im.size, os.path.getsize(IMG + f'fortuna_{n}.webp') // 1024, 'KB')

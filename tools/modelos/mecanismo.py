@@ -43,10 +43,12 @@ class Mecanismo:
             P.append((n, x, z, w, fa)); g = engrane(n, .26, G[m], 5 if n < 40 else 6, eje=G['acero' if m != 'acero' else 'laton']); g.location = (x, y + 1.1, z); s.gir.append((g, w, fa))
         for n, x, z, w, y, m in ((26, 3.2, -1.2, -1.3, .75, 'acero'), (18, 6.4, -1.9, 2.1, .7, 'cobre'), (24, .7, -5.6, 1.6, .6, 'acero'), (38, -3.6, -2.0, -.8, 2.1, 'oscuro'), (44, 1.0, 3.9, .7, 2.2, 'oscuro'), (32, 7.2, 2.6, -.9, 2.1, 'oscuro')): g = engrane(n, .2, G[m], 5, eje=G['laton']); g.location = (x, y, z); s.gir.append((g, w, 0.))
         # raíl
-        s.R0, s.R1 = V3(-5.6, 0, 3.55), V3(1.7, 0, 1.75); d = (s.R1 - s.R0).normalized(); nrm = Vector((-d.z, 0, d.x)); s.d, s.n = d, nrm
+        s.R0, s.R1 = V3(-5.6, 0, 3.55), V3(.4, 0, 2.0); d = (s.R1 - s.R0).normalized(); nrm = Vector((-d.z, 0, d.x)); s.d, s.n = d, nrm
         for y in (-.2, .2): tube('ra', [tuple(s.R0 - d * 1.5 + Vector((0, y, 0))), tuple(s.R1 + Vector((0, y, 0))), tuple(s.R1 + d * .25 - nrm * .12 + Vector((0, y, 0)))], .055, G['laton'], 12)
         for k in range(7): p = s.R0.lerp(s.R1, k / 6); tube('tr', [tuple(p + Vector((0, -.2, -.05))), tuple(p + Vector((0, 0, -.22))), tuple(p + Vector((0, .2, -.05)))], .035, G['acero'], 8); tube('ti', [tuple(p + Vector((0, 0, -.2))), tuple(p + Vector((0, 1., -.45))), tuple(p + Vector((0, 2.6, -.45)))], .05, G['oscuro'], 8)
         for k in range(9): p = s.R0.lerp(s.R1, (k + .5) / 9) + nrm * 2.35; at(lathe('bo', [(.11 * math.sin(a), -.11 * math.cos(a)) for a in np.linspace(0, pi, 12)], G['brasa'], 18), tuple(p + Vector((0, .55, 0)))); at(lathe('ca', [(.08, 0), (.15, .02), (.16, .12), (.1, .16)], G['laton'], 20), tuple(p + Vector((0, .62, 0))), (-pi / 2, 0, 0))
+        # el tope del final del raíl: aquí se para la moneda antes de caer al platillo
+        pt = Vector((1.78, 0, 2.46)); xt = pt.x + 1.006; o = [box('tp', .1, .5, 1.5, G['laton'], .03, 3, (xt + .09, 0, pt.z + .1)), at(lathe('tg', smooth_prof([(0, .04), (.16, .035), (.2, 0), (.2, -.05)], 3), G['rubi'], 28), (xt + .035, 0, pt.z), (0, -pi / 2, 0)), tube('ts', [(xt + .13, 0, pt.z + .1), (xt + .5, .05, pt.z + .1), (xt + .62, .5, pt.z + .1), (xt + .62, 2.6, pt.z + .1)], .07, G['acero'], 10)]; [at(lathe('tt', [(0, .06), (.07, .05), (.08, 0)], G['acero'], 6), (xt + .035, 0, pt.z + q), (0, -pi / 2, 0)) for q in (-.52, .72)]
         # palanca con platillo
         s.PIV = Vector((3.7, 0, -.75)); L_ = [tube('bz', [(-2.1, 0, 0), (0, 0, .1), (2.3, 0, 0)], .11, G['acero'], 12, rs=[.7, 1.3, .7]), at(lathe('pl', smooth_prof([(0, -.02), (.8, 0), (1.0, .14), (1.06, .16), (1.02, .06), (.8, -.1), (0, -.14)], 3), G['laton'], 48), (-2.1, 0, .02)), at(lathe('pe', smooth_prof([(0, -.6), (.4, -.6), (.46, -.5), (.46, .0), (.3, .1), (.12, .16), (0, .16)], 3), G['cobre'], 40), (2.3, 0, -.2)), at(lathe('ej', smooth_prof([(0, .4), (.16, .38), (.24, .28), (.24, -.28), (.16, -.38), (0, -.4)], 3), G['laton'], 32), (0, 0, .1), (pi / 2, 0, 0)), at(lathe('ru', smooth_prof([(0, .52), (.08, .48), (.12, .4)], 3), G['rubi'], 24), (0, 0, .1), (pi / 2, 0, 0))]; s.pal = join('palanca', L_); s.pal.location = s.PIV
         tube('so', [(3.7, .45, -.65), (3.7, .45, -3.6), (3.7, 1.2, -4.4), (3.7, 2.6, -4.4)], .14, G['oscuro'], 12)
@@ -63,12 +65,14 @@ class Mecanismo:
         area((-7.5, -4.5, 7.5), (-1, .5, 1), 2.2, 900, '#ffdca8'); area((8, -5, 3.), (4, 1, -2), 1.6, 520, '#ff9a4a', 4); area((-3, -6, -6), (2, 1, -2), 3, 260, '#6f9fe0'); area((3.5, -6.5, -7.5), (3.4, 1, -3), 2.2, 760, '#ffb866', 5); area((-4, -5, 0), (2.5, 1, -2.5), 1.2, 420, '#ffd9a0', 4); area((9.5, -3, -5), (6, 1, -3), 1.4, 380, '#ff7a3a', 4); area((2, -2.5, 7), (2, 1, 0), 1., 240, '#ffe8c4', 5); area((-6.6, 0, 7.4), (-5.2, 0, 3), .5, 420, '#fff0d0', 1.6)
         s.cam = camera((0, -9, 0), (0, 0, 0), 50); s.cam.rotation_mode = 'QUATERNION'; s.cam.data.dof.use_dof = True
     def moneda(s, u):
-        LR = (s.R1 - s.R0).length; e = 1.05
-        if u < .17: k = u / .17; p0 = s.R0 + s.n * e; return p0 + Vector((-.5 * (1 - k), 0, 3.4 * (1 - k * k))), .6 * (1 - k), .25 * (1 - k)
-        if u < .74: k = (u - .17) / .57; dd = LR * (.42 * k + .58 * k * k); h = .22 * 4 * (k / .22) * (1 - k / .22) if k < .22 else 0; return s.R0 + s.d * dd + s.n * (e + h * .5), -dd / 1., 0.
-        k = min(1, (u - .74) / .2); p0 = s.R1 + s.n * e; v = s.d * (LR * 1.58 / .57) * .2; tgt = s.PIV + Vector((-2.1, 0, 1.04)); p = p0.lerp(tgt, k) + Vector((0, 0, .5 * 4 * k * (1 - k) * .55)); 
-        if u > .94: a = s.brazo(u); p = s.PIV + Matrix.Rotation(a, 3, 'Y') @ Vector((-2.1, 0, 1.04 + .16 * abs(math.sin((u - .94) * 13)) * math.exp(-(u - .94) * 7)))
-        return p, -LR - 2.4 * ss(0, 1, k), .0
+        """cae al raíl, bota, rueda, da contra el tope y cae al platillo: todo con la misma gravedad y sin tocar nada antes de tiempo"""
+        LR = (s.R1 - s.R0).length; e = 1.05; G_ = 125.; T1 = .17; T2 = .69; T3 = .94; TT = .755
+        if u < T1: a = u - T1; return s.R0 + s.n * e + Vector((3.2 * a, 0, -11. * a - .5 * G_ * a * a + 0)), -3. * a, .25 * (1 - u / T1)
+        if u < T2: k = (u - T1) / (T2 - T1); dd = LR * (.42 * k + .58 * k * k); b = u - T1; h = max(0, 5.2 * b - .5 * G_ * b * b, (2.1 * (b - .0832) - .5 * G_ * (b - .0832) ** 2) if b > .0832 else 0); return s.R0 + s.d * dd + s.n * (e + h), -dd / 1., 0.
+        p0 = s.R1 + s.n * e; tgt = s.PIV + Vector((-2.1, 0, 1.04)); a = u - T2; v0 = s.d * (LR * 1.58 / (T2 - T1)); f = lambda q: Vector((p0.x + (1.78 - p0.x) * q / (TT - T2), 0, p0.z + v0.z * q - .5 * G_ * q * q)); p = f(min(a, TT - T2))
+        if u > TT: b = u - TT; D = T3 - TT; k = min(1, b / D); vz = (tgt.z - p.z + .5 * G_ * D * D) / D; p = p + Vector(((tgt.x - p.x) * k, 0, vz * b - .5 * G_ * b * b))
+        if u > T3: q = s.brazo(u); b = u - T3; p = s.PIV + Matrix.Rotation(q, 3, 'Y') @ Vector((-2.1, 0, 1.04 + .16 * abs(math.sin(b * 13)) * math.exp(-b * 7)))
+        return p, -LR - 5.5 * (1 - math.exp(-a * 3.)) * .55, .0
     def brazo(s, u): a = u - .94; return -.02 if a < 0 else -.02 - .42 * (1 - math.exp(-a * 9) * math.cos(a * 17))
     def giro(s, u): a = max(0, u - .97); return 5.5 * (a ** 2 / (a + .22)) + .05 * u
     def corte(s, u): return ss(1.2, 1.44, u) ** 2

@@ -83,22 +83,29 @@ Encajar la escena con la página es cosa de `V.inset()`: cada sección dice cuá
 - **Qué pasa.** La primera vez de cada día se ve una película de 17 segundos: la moneda gira en el aire, cae en el mármol y baila de canto, revientan las puertas, entra rodando, pasa junto a la ruleta, se lleva por delante un castillo de naipes a cámara lenta, corre vista desde arriba, salta, se cuela por la ranura y, dentro, su peso suelta los engranajes y cierra un interruptor. Con la chispa se corta a la máquina en directo: sube la luz por los arcos, giran las teclas y se clavan de una en una. El resto del día sale la corta, solo con la máquina. Un toque la salta. En Juegos se puede volver a ver.
 - **Lo que pidió:** que parezca real, que juegue con los giros de cámara, que todo gire en torno a la moneda y que nada aparezca o desaparezca porque sí. Las cartas son 52, pesan, caen y se quedan en el suelo. La máquina, los botones y los textos tienen que ser bonitos y dar gusto al tocarlos: nada de placas blancas.
 - **La película** es `juego/img/entrada.webm` (VP9, sin sonido) y se pone en un `<video>` encima del 3D. Va en un Blob porque el puente de la app no sirve trozos de archivo. Manda su reloj: `tl = currentTime`, y la música (`m_intro.mp3`, que lleva dentro los efectos de la película) se pega a él corrigiendo un 6 % la velocidad del vídeo cuando se separan. Si el vídeo falla o se atasca, sigue la máquina.
-- **El menú** es `juego/entrada.js`: la máquina son fotos de Blender proyectadas sobre su geometría con dos luces (la de la sala y la suya), y encima se mueve lo que se mueve. Hay fotos con teclas y sin ellas: las teclas llevan su trozo de foto pegado, y por eso giran y se hunden. El arco de cristal con burbujas, las bombillas, el tambor de la ventana y el cartel se pintan en directo.
+- **El menú** es `juego/entrada.js`: la máquina son fotos de Blender proyectadas sobre su geometría con dos luces (la de la sala y la suya), y encima se mueve lo que se mueve. Hay fotos con teclas y sin ellas: las teclas llevan su trozo de foto pegado, y por eso giran y se hunden. El arco de cristal con burbujas, las bombillas, el tambor de la ventana y el cartel se pintan en directo. Las fotos sin teclas van a 2000 de ancho; las de las teclas y el botón son solo un trozo (`RECT` en `fortuna.py`, repetido en `proy` de `entrada.js`), a más detalle.
 - **Las secciones** las rellena `enMenu()` de `main.js`. La ventana grande lleva el cartel del juego de hoy (`img/ID_cartel.webp`). Cada tecla tiene un dibujo que flota (arca, llama, sobre, abanico de carteles) y un marcador con el valor. Encima de cada pieza hay un botón de verdad, invisible, que la sigue. Una sección más pide otra tecla en `fortuna.py` (`TECLAS` en `arte.py`, `SITIO`) y en `TEC` de `entrada.js`, y hacer otra vez las fotos.
 - **Los tiempos** están en `TM` (`entrada.js`) y en `T` y `CORTES` (`cine.py`): son los golpes de la canción. Si se cambia uno, hay que cambiar los tres sitios (el tercero es `tools/cine_sonido.py`).
 
 ### Rehacer la película
 
-Todo en `tools/modelos/`. Los originales quedan en `~/m`. Además de lo que instala `preparar.sh`, pide `pip install numba OpenEXR`.
+Todo en `tools/modelos/`. Los originales quedan en `~/m`. Además de lo que instala `preparar.sh`, pide `pip install mujoco OpenEXR`.
 
-1. `arte.py baraja`: la baraja. `naipes.py`: la física del castillo. `cine.py fuera`: la luz de la calle. Hace falta también `cas_luz.npz`, que sale de `casino.py luz 96 1280`.
-2. `cine.py rueda PLANOS ancho muestras cada carpeta`: los planos van de `A1` a `K`. Para probar, `cine.py rueda F 160 3 6 prev` y `revela.py hoja prev salida.jpg 160 1`: un segundo por imagen. La buena va a 460–576 de ancho con 7–8 muestras: unos 20 segundos por imagen y tres horas en total. Se salta las que ya están hechas.
-3. `revela.py video final ../../juego/img/entrada.webm 720 4500`: resplandor, color, grano y vídeo.
+1. `arte.py baraja`: la baraja. `cine.py castillo`: la física del castillo (`naipes.py`, con MuJoCo; medio minuto). `cine.py fuera`: la luz de la calle. Hace falta también `cas_luz.npz`, que sale de `casino.py luz 96 1280`.
+2. `cine.py rueda PLANOS ancho muestras cada carpeta`: los planos van de `A1` a `K`. Para probar, `cine.py rueda F 160 3 6 prev` y `revela.py hoja prev salida.jpg 160 1`: un segundo por imagen. La buena va a **1080 de ancho con 5 muestras**, los puntos de verdad de un móvil: casi un minuto por imagen y unas ocho horas en total. La del parche 12 se calculó a 460 y se veía pixelada: no bajar de 1080. Se salta las que ya están hechas.
+3. `revela.py video final ../../juego/img/entrada.webm 1080 9000`: resplandor, color, grano y vídeo.
 4. `tools/cine_sonido.py CANCION CARPETA`: música y efectos.
+
+**Las colisiones se calculan, no se fingen.** Nada se mueve antes de que lo toque algo, y la moneda nunca se hunde ni flota:
+
+- *La caída y los botes* (`cine.py`, `hueco`, `apoyo`, `_lam`): una sola gravedad para caer y para botar; la altura sale del punto del canto que toca el suelo según lo tumbada que vaya.
+- *Las puertas* se abren justo cuando el canto llega a la junta (`YP`), y el salto a la máquina sale del choque con el primer escalón (`YS`). En la ranura entra apoyándose en el borde de abajo (`salto`).
+- *El castillo* se sostiene solo, por rozamiento (`asienta` lo deja quieto antes de empezar). La moneda sigue su camino por la alfombra (`_fx`) y golpea de verdad las cartas del túnel por el que pasa. Para que reviente y no solo se venga abajo, cada carta golpeada se lleva un empujón extra y se lo pasa, mermado y un instante después, a la siguiente con la que choca (`golpe`, `demora`, `merma`): el golpe se ve subir carta a carta. La semilla (`sem`) está elegida para que las cartas no tapen la moneda desde la cámara del plano F; si se cambia el camino o la cámara hay que volver a buscarla.
+- *Dentro* (`mecanismo.py`): cae al raíl, bota, rueda, da en el tope y cae al platillo, con la misma gravedad.
 
 El truco de la velocidad: la luz de la sala está cocida y las paredes brillan con ella, así que solo se calculan de verdad los reflejos, la moneda y las cartas. `object.color` lleva cuánto le llega a cada tramo de su lámpara, de la de atrás y de la de delante.
 
-La máquina: `fortuna.py prueba todo 12 620`, `fotos 28 1280`, `icono 24`, `piezas` y `pega`. No lanzar dos Blender a la vez: con 8 GB se queda sin memoria y mata uno.
+La máquina: `fortuna.py prueba todo 12 620`, `fotos 16 2000`, `icono 24`, `piezas` y `pega`. No lanzar dos Blender a la vez: con 8 GB se queda sin memoria y mata uno.
 
 ## El sobre
 
@@ -136,7 +143,7 @@ La máquina: `fortuna.py prueba todo 12 620`, `fotos 28 1280`, `icono 24`, `piez
 - Una simulación con premios de x100 necesita muchísimas partidas: mirar el margen de error antes de tocar los pagos.
 - Al hornear la oclusión de una pieza no puede haber otra cerca: sale con manchas negras. Y si se repite un material, Blender lo llama `.001` y `Core.pieza` no lo encuentra: borrar los anteriores.
 - Con el reloj parado (`pelicula`), `js("algoAsync()")` se queda esperando para siempre: `js("void algoAsync()")`.
-- La resolución baja sola si el móvil no llega (`S.q` en `core.js`). Cada escena guarda la suya en `nit`; antes, una escena pesada dejaba borrosas a todas las demás. `prisa` en el objeto de la escena dice cuántos segundos aguanta antes de bajarla.
+- **Nitidez** (`nitidez` en `core.js`): siempre se empieza con todos los puntos de la pantalla. Antes había un tope de 1,75 por punto y además bajaba con cualquier parón: por eso se veía pixelado. Ahora solo baja si el fotograma de en medio va lento un buen rato, nunca por una carga; si al llegar al mínimo no va más rápido (ahorro de batería, procesador), devuelve la nitidez, y si luego sobra tiempo prueba a subir. Cada escena guarda la suya en `nit`; `prisa` dice cuántas tandas lentas de 40 fotogramas aguanta. En la nota de cada día llega `px`: sirve para saber a qué resolución juega de verdad.
 
 ## Probar
 
@@ -172,6 +179,7 @@ La máquina: `fortuna.py prueba todo 12 620`, `fotos 28 1280`, `icono 24`, `piez
 - **31 dic, versiones 7 a 10.** Entrada por el casino y menú en la tragaperras; se va la barra de pestañas.
 - **31 dic, versión 11.** Al filo, el juego del 1 de enero. El primero de la tarea automática.
 - **31 dic, versión 12.** Entrada de cine calculada con Cycles, tragaperras nueva y botones de rubí en toda la app. La nave en directo de la versión 7 desaparece.
+- **31 dic, versión 13.** Todo a la nitidez de la pantalla, fotos de la máquina con más detalle y carteles a 1080.
 
 ## Pendiente y sin comprobar
 
