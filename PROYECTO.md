@@ -92,8 +92,8 @@ Encajar la escena con la página es cosa de `V.inset()`: cada sección dice cuá
 Todo en `tools/modelos/`. Los originales quedan en `~/m`. Además de lo que instala `preparar.sh`, pide `pip install mujoco OpenEXR`.
 
 1. `arte.py baraja`: la baraja. `cine.py castillo`: la física del castillo (`naipes.py`, con MuJoCo; medio minuto). `cine.py fuera`: la luz de la calle. Hace falta también `cas_luz.npz`, que sale de `casino.py luz 96 1280`.
-2. `cine.py rueda PLANOS ancho muestras cada carpeta`: los planos van de `A1` a `K`. Para probar, `cine.py rueda F 160 3 6 prev` y `revela.py hoja prev salida.jpg 160 1`: un segundo por imagen. La buena va a **1080 de ancho con 5 muestras**, los puntos de verdad de un móvil: casi un minuto por imagen y unas ocho horas en total. La del parche 12 se calculó a 460 y se veía pixelada: no bajar de 1080. Se salta las que ya están hechas.
-3. `revela.py video final ../../juego/img/entrada.webm 1080 9000`: resplandor, color, grano y vídeo.
+2. `cine.py rueda PLANOS ancho muestras cada carpeta`: los planos van de `A1` a `K`. Para probar, `cine.py rueda F 160 3 6 prev` y `revela.py hoja prev salida.jpg 160 1`: un segundo por imagen. La buena va a **1080 de ancho con 4 o 5 muestras**, los puntos de verdad de un móvil: de medio minuto a tres por imagen (el plano J es el más lento) y unas siete horas en total. Rodar en una copia de `tools` y en una cola que se pueda relanzar: el equipo puede reiniciarse a mitad. La del parche 12 se calculó a 460 y se veía pixelada: no bajar de 1080. Se salta las que ya están hechas.
+3. `revela.py video final ../../juego/img/entrada.webm 1040 9000` (1040 y no 1080 porque muchos móviles no descodifican por hardware vídeos de más de 2176 de alto): resplandor, color, grano y vídeo.
 4. `tools/cine_sonido.py CANCION CARPETA`: música y efectos.
 
 **Las colisiones se calculan, no se fingen.** Nada se mueve antes de que lo toque algo, y la moneda nunca se hunde ni flota:
@@ -180,6 +180,7 @@ La máquina: `fortuna.py prueba todo 12 620`, `fotos 16 2000`, `icono 24`, `piez
 - **31 dic, versión 11.** Al filo, el juego del 1 de enero. El primero de la tarea automática.
 - **31 dic, versión 12.** Entrada de cine calculada con Cycles, tragaperras nueva y botones de rubí en toda la app. La nave en directo de la versión 7 desaparece.
 - **31 dic, versión 13.** Todo a la nitidez de la pantalla, fotos de la máquina con más detalle y carteles a 1080.
+- **31 dic, versión 14.** La película rehecha a 1080 con física de verdad: botes, puertas, castillo, salto y tripas. Las monedas que echa la máquina también chocan como discos.
 
 ## Pendiente y sin comprobar
 

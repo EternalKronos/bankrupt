@@ -33,7 +33,7 @@ pon('e_rueda', 11.3, .9, dur=2.5, lp=1700, ent=.2, sal=.05, r=1.15); pon('d2ce57
 # ---- el salto y la ranura
 pon('e_cae', 13.82, 1.1, r=.86); pon('ef3da4c3', 13.1, .55); pon('f551d27c', 13.95, .95, dur=1.5, r=.8, ent=.1, sal=.4)
 for i in range(5): pon('31d73167', 14.86 + .09 * i, .5, ini=.23, dur=.09, r=1.3 + .08 * i)
-pon('e_cae', 15.45, .45, r=1.3); pon('e_ranura', 15.62, 1.5, eco=.5)
+pon('e_cae', 15.51, .5, r=1.3); pon('e_ranura', 15.62, 1.5, eco=.5)
 # ---- dentro
 pon('e_cae', 15.89, .7, r=1.2); pon('9a8d1526', 15.9, .75, ini=.4, dur=.62, r=1.7, hp=250, sal=.06); pon('964d0c51', 16.02, .35, ini=3., dur=.5, r=1.2); pon('e_cae', 16.48, .6, r=1.22); pon('e_cae', 16.665, .9, r=.9); pon('e_palanca', 16.66, .9); pon('f7f74cf9', 16.66, .2, dur=.8, sal=.6); pon('6ae60844', 16.6, .8, ini=.1, dur=.8); pon('fdcb1260', 16.72, .85, ini=2.3, dur=.62, r=1.25, ent=.05); pon('89d213be', 16.8, .8, ini=3.3, dur=.5)
 pon('31d73167', 17.13, 1.6, ini=1.09, dur=.2); pon('967b7e34', 17.14, 1.5, ini=.15, dur=.42, sal=.2); pon('1f10453e', 17.12, .4, dur=.4)
