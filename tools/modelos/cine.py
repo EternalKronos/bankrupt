@@ -313,7 +313,7 @@ class Mundo:
             if hasattr(s, 'brasa'): s.brasa.hide_render = f / FPS > T['puerta'] + .02
             t = time.time(); s.sc.frame_set(f); r.filepath = p; bpy.ops.render.render(write_still=True); print(n, f, round(time.time() - t, 1), flush=True)
 SOLO = [int(x) for x in os.environ.get('SOLO', '').split(',') if x]
-GRUPO = dict(A1=('calle',), A2=('calle',), B=('calle',), C=('calle', 'sala'), D=('sala',), E=('sala', 'castillo', 'calle'), F=('sala', 'castillo', 'maquina'), G=('sala', 'castillo', 'maquina'), H=('sala', 'maquina'), I=('sala', 'maquina'), J=('sala', 'maquina'))
+GRUPO = dict(A1=('calle',), A2=('calle',), B=('calle',), C=('calle', 'sala'), D=('sala',), E=('sala', 'castillo', 'calle'), F=('sala', 'castillo', 'calle'), G=('sala', 'castillo', 'maquina'), H=('sala', 'maquina'), I=('sala', 'maquina'), J=('sala', 'maquina'))
 def prepara(s, ancho, spp, carpeta):
     r = s.render; r.resolution_x, r.resolution_y, r.resolution_percentage = ancho, round(ancho / .48 / 2) * 2, 100; s.cycles.samples = spp; r.use_motion_blur = True; r.motion_blur_shutter = .5; r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_depth = '16'; r.image_settings.exr_codec = 'DWAA'; r.film_transparent = False; os.makedirs(OBRA + carpeta, exist_ok=True); return r
 def rueda_dentro(w, n, cada, carpeta, desde=0, hasta=99):
