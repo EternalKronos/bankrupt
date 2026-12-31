@@ -8,7 +8,7 @@ class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=os.path.join(RAIZ, 'juego'))); threading.Thread(target=srv.serve_forever, daemon=True).start()
 with sync_playwright() as P:
-    b = P.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); p = b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=float(os.environ.get('DPR', 1.5)))
+    b = P.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required']); p = b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=float(os.environ.get('DPR', 1.5)))
     p.on('pageerror', lambda e: print('ERROR', str(e)[:600])); p.on('console', lambda m: print('CONSOLA', m.text[:900]) if m.type in ('error', 'warning') and 'GPU stall' not in m.text and 'fonts.g' not in m.text and 'ERR_' not in m.text else None)
     p.route('**/three.min.js', lambda r: r.fulfill(path=os.path.join(RAIZ, 'tools/lib/three.min.js'), content_type='text/javascript')); p.route('**/fonts.g*/**', lambda r: r.abort())
     L = os.path.join(RAIZ, 'tools/lib/fuentes'); css = ''.join(f"@font-face{{font-family:'{f}';font-weight:{q};src:url(data:font/woff2;base64,{__import__('base64').b64encode(open(os.path.join(L, n), 'rb').read()).decode()})}}" for f, q, n in (('Rozha One', 400, 'rozha-one-latin-400-normal.woff2'), ('Instrument Sans', '400 700', 'instrument-sans-latin-wght-normal.woff2')))

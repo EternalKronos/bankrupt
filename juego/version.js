@@ -2,7 +2,7 @@
    Al sacar otra, la que había pasa entera a la cabeza de «antes» (con quedarse las cinco últimas basta): quien se salta una versión ve también lo de esa.
    img es opcional: una foto de juego/img para la ficha; si ninguna de las que se enseñan la tiene, sale el cartel del juego de hoy. */
 window.VERSION = {
-  v: 7, titulo: 'Bienvenido al casino', img: 'nov_menu.webp',
+  v: 8, titulo: 'Bienvenido al casino', img: 'nov_menu.webp',
   notas: ['Ahora se entra por la puerta', 'Menú nuevo en la tragaperras del fondo', 'Tira de la palanca, que para eso está'],
   antes: [
     { v: 6, titulo: 'Tienes correo', img: 'nov_sobre.webp', notas: ['Un sobre cada día. Dale con el dedo: puede mejorar o rajarse', 'Seis niveles, de papel a oro', 'Lo que salga es para jugar ese mismo día'] },

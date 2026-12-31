@@ -1,6 +1,6 @@
 # BankRupt por dentro
 
-Lo que hace falta saber para seguir trabajando desde cualquier sesión. Última puesta al día: 31 de diciembre de 2026, versión 7.
+Lo que hace falta saber para seguir trabajando desde cualquier sesión. Última puesta al día: 31 de diciembre de 2026, versión 8.
 
 ## Qué es
 
@@ -152,7 +152,7 @@ Encajar la escena con la página es cosa de `V.inset()`: cada sección dice cuá
 - **Noche del 30.** Este archivo, CLAUDE.md y las herramientas de prueba que solo existían en la sesión donde se hizo todo.
 
 - **31 dic, versión 6.** El sobre del día.
-- **31 dic, versión 7.** Entrada por el casino y menú en la tragaperras; se va la barra de pestañas.
+- **31 dic, versiones 7 y 8.** Entrada por el casino y menú en la tragaperras; se va la barra de pestañas.
 
 ## Pendiente y sin comprobar
 
