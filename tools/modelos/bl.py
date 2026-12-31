@@ -175,8 +175,9 @@ def vao(o, samples=48, dist=1.5, name='Color'):
     d = o.data
     if name in d.color_attributes: d.color_attributes.remove(d.color_attributes[name])
     d.color_attributes.new(name, 'BYTE_COLOR', 'POINT'); d.color_attributes.active_color = d.color_attributes[name]; s = bpy.context.scene; s.world.light_settings.distance = dist; s.cycles.samples = samples; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.bake(type='AO', target='VERTEX_COLORS')
-def pieza(path, o, ao=True, samples=40, dist=1.2, uv=None, dec=None):
-    """modelo para el juego en un formato propio y ligero: Core.pieza(url, {nombre_material: material}) lo abre. dec=.5 deja la mitad de triangulos"""
+def pieza(path, o, ao=True, samples=40, dist=1.2, uv=None, dec=None, luz=()):
+    """modelo para el juego en un formato propio y ligero: Core.pieza(url, {nombre_material: material}) lo abre. dec=.5 deja la mitad de triangulos.
+    luz: listas (esquinas, 3) de 0 a 1 con luz ya calculada; salen como atributos luz0, luz1..."""
     import json, struct
     if dec: mod(o, 'DECIMATE', ratio=dec); apply(o)
     if ao: vao(o, samples, dist)
@@ -185,10 +186,14 @@ def pieza(path, o, ao=True, samples=40, dist=1.2, uv=None, dec=None):
     if ao: k = np.empty(len(d.vertices) * 4, np.float32); d.color_attributes['Color'].data.foreach_get('color_srgb', k); c = k.reshape(-1, 4)[:, 0]
     G = lambda a: np.stack([a[:, 0], a[:, 2], -a[:, 1]], 1); p = G(co)[vi]; n = np.round(G(nr) * 127).astype(np.int8); lo = p.min(0); sz = np.maximum(p.max(0) - lo, 1e-6); q = np.round((p - lo) / sz * 65535).astype(np.uint16); a = np.round(np.clip(c[vi], 0, 1) * 65535).astype(np.uint16); a = (a >> 8) << 8; rows = [q.astype(np.int32), a[:, None].astype(np.int32), n.astype(np.int32)]
     if uv: u = np.empty(nl * 2, np.float32); d.uv_layers[uv].data.foreach_get('uv', u); rows.append(np.round(np.clip(u.reshape(-1, 2), 0, 1) * 65535).astype(np.int32))
+    if len(luz):   # media de las esquinas que comparten punto y normal, para no multiplicar vertices
+        _, k = np.unique(np.concatenate([rows[0], rows[2]], 1), axis=0, return_inverse=True); k = k.reshape(-1); cn = np.bincount(k)
+        for l in luz: m = np.stack([np.bincount(k, l[:, i]) / cn for i in range(3)], 1)[k]; rows.append(np.round(np.clip(m, 0, 1) * 255).astype(np.int32))
     U, ix = np.unique(np.concatenate(rows, 1), axis=0, return_inverse=True); ix = ix.reshape(-1); T = len(d.loop_triangles); tl = np.empty(T * 3, np.int32); d.loop_triangles.foreach_get('loops', tl); tm = np.empty(T, np.int32); d.loop_triangles.foreach_get('material_index', tm); od = np.argsort(tm, kind='stable'); tl = tl.reshape(-1, 3)[od]; tm = tm[od]; I = ix[tl].reshape(-1); g = []
     for m in np.unique(tm): w = np.where(tm == m)[0]; g.append([d.materials[m].name if len(d.materials) else '', int(w[0]) * 3, len(w) * 3])
-    big = len(U) > 65535; h = dict(n=len(U), i=len(I), lo=[round(float(x), 5) for x in lo], sz=[round(float(x), 5) for x in sz], uv=bool(uv), big=big, g=g); j = json.dumps(h, separators=(',', ':')).encode(); j += b' ' * (-(8 + len(j)) % 4); b = b'PZA1' + struct.pack('<I', len(j)) + j + U[:, :4].astype('<u2').tobytes() + np.pad(U[:, 4:7], ((0, 0), (0, 1))).astype(np.int8).tobytes()
+    big = len(U) > 65535; h = dict(n=len(U), i=len(I), lo=[round(float(x), 5) for x in lo], sz=[round(float(x), 5) for x in sz], uv=bool(uv), big=big, g=g, **(dict(lz=len(luz)) if len(luz) else {})); j = json.dumps(h, separators=(',', ':')).encode(); j += b' ' * (-(8 + len(j)) % 4); b = b'PZA1' + struct.pack('<I', len(j)) + j + U[:, :4].astype('<u2').tobytes() + np.pad(U[:, 4:7], ((0, 0), (0, 1))).astype(np.int8).tobytes()
     if uv: b += U[:, 7:9].astype('<u2').tobytes()
+    for i in range(len(luz)): b += np.pad(U[:, (9 if uv else 7) + 3 * i:][:, :3], ((0, 0), (0, 1))).astype(np.uint8).tobytes()
     b += I.astype('<u4' if big else '<u2').tobytes(); open(path, 'wb').write(b); print(os.path.basename(path), len(U), 'vertices', len(I) // 3, 'triangulos', len(b) // 1024, 'KB', [x[0] for x in g])
 FONT = '/tmp/rozha.ttf'
 def font():

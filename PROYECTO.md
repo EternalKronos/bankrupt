@@ -1,6 +1,6 @@
 # BankRupt por dentro
 
-Lo que hace falta saber para seguir trabajando desde cualquier sesión. Última puesta al día: 31 de diciembre de 2026, versión 6.
+Lo que hace falta saber para seguir trabajando desde cualquier sesión. Última puesta al día: 31 de diciembre de 2026, versión 7.
 
 ## Qué es
 
@@ -20,6 +20,7 @@ Cada día a las 00:00 (hora de Madrid) sale un juego de apuestas distinto. Se em
 - **Sin prisa.** Prefiere algo lento y muy cuidado a algo rápido.
 - **Racha:** acabar una partida al día enciende el fuego y suma; un día sin jugar la apaga y vuelve a cero; el color cambia con los días; hay recompensas como monedas. Fuego realista en el pebetero y de dibujo animado, bonito y currado, en el resto.
 
+- **Entrada y menú:** al abrir la app no se cae directamente en el juego del día. Hay una animación de entrada muy trabajada (se inspira en cómo reciben Balatro o Stardew Valley, no en su aspecto) que avanza por un casino hasta el fondo, y allí aparece un menú de verdad: juego del día, banco, racha, correo y juegos.
 - **Sobre del día:** al estilo de los premios que se golpean en otros juegos: se le va dando y cada toque puede mejorarlo de nivel o abrirlo. Uno al día. Por ahora da monedas para ese mismo día; más adelante quiere protectores de racha y otras bonificaciones. La apertura tiene que ser de lo más cuidado del juego: que se raje de verdad, que suene bien, que dé gusto.
 
 ## Empezar en una sesión nueva
@@ -42,6 +43,7 @@ Cada día a las 00:00 (hora de Madrid) sale un juego de apuestas distinto. Se em
 | `juego/main.js` | Pestañas (`pages`), partida guardada (`S`), entrar y salir, notas, guía, novedades, puente con la app |
 | `juego/rules.js` | Cuentas puras sin pantalla: `D` Dominó, `P` Pararrayos, `G` La gota, `F` racha, `O` sobre |
 | `juego/domino.js`, `pararrayos.js`, `gota.js` | Los juegos. `gota.js` es el mejor ejemplo |
+| `juego/entrada.js` | La entrada por el casino y el menú de la tragaperras |
 | `juego/boveda.js`, `racha.js`, `sobre.js` | La caja fuerte, el templo del fuego y la estafeta del sobre: escenas con la misma forma que un juego |
 | `juego/img`, `juego/snd` | Escenarios renderizados, modelos `.pza`, sonidos |
 | `tools/modelos/` | Los guiones de Blender que hacen todo lo de `img` (`bl.py` es la biblioteca) y la simulación de fuego |
@@ -61,18 +63,30 @@ La app solo carga archivos propios: nada de internet dentro del juego. Las notas
 
 `localStorage.bankrupt`, siempre a través de `clean()` en `main.js`, que aguanta partidas viejas o estropeadas. **Un campo nuevo tiene que entrar en `clean()`** (si no, se borra al abrir) y, si es del día, reiniciarse en `roll()`.
 
-`day` y `g` día y juego de hoy · `cash` para jugar · `safe` guardado en la caja · `played` jugadas · `bust` arruinado · `log` evolución del dinero · `best` mejor jugada · `x` monedas que hoy han salido de regalos (cofres y sobre) · `so` sobre de hoy (`n` nivel 0–5, `t` toques, `a` abierto, `k` clase de premio, `m` cuánto) · `hist` últimos 120 días · `r` racha (`n` días, `d` último, `ini` primero, `max` récord, `v` último visto encender, `pend` cofres sin abrir) · `q`, `qt`, `env` nota, comentario y notas por enviar · `gs` totales por juego · `seen` juegos aprendidos · `ver` última versión vista.
+`day` y `g` día y juego de hoy · `cash` para jugar · `safe` guardado en la caja · `played` jugadas · `bust` arruinado · `log` evolución del dinero · `best` mejor jugada · `x` monedas que hoy han salido de regalos (cofres y sobre) · `so` sobre de hoy (`n` nivel 0–5, `t` toques, `a` abierto, `k` clase de premio, `m` cuánto) · `hist` últimos 120 días · `r` racha (`n` días, `d` último, `ini` primero, `max` récord, `v` último visto encender, `pend` cofres sin abrir) · `q`, `qt`, `env` nota, comentario y notas por enviar · `gs` totales por juego · `ent` último día que se vio la entrada larga · `seen` juegos aprendidos · `ver` última versión vista.
 
-## Las pestañas
+## Las secciones
 
-- **Hoy:** el juego del día moviéndose de fondo, billete con el dinero, telón del de mañana, chip de la racha, el sobre mientras esté sin abrir y nota. `--hy` es dónde empieza el título: el velo oscuro lo sigue para que el texto se lea siempre.
+No hay barra de pestañas. Se entra al **menú** (`go('menu')`) y desde ahí a cada sección; la flecha de arriba, el logotipo y el botón de atrás del móvil vuelven al menú, y de una partida se vuelve a la página del juego. Tocar el dinero de arriba lleva al Banco. Cambiar de escena siempre va con un fundido: `open()` de `main.js`, no `Core.open` a pelo.
+
+- **Juego de hoy** (`hoy`): el juego del día moviéndose de fondo, billete con el dinero, telón del de mañana, chip de la racha y nota; si uno se arruina con el sobre sin abrir, también sale el sobre. `--hy` es dónde empieza el título: el velo oscuro lo sigue para que el texto se lea siempre.
 - **Banco:** cámara acorazada. Lo que se guarda ya no se pierde, pero ese día no se puede volver a jugar. Se gira el volante para guardar.
 - **Racha:** templo con el fuego, camino de cofres, calendario de llamas y ficha de cada día. Detalles en GUIA.md, «La racha».
 - **Juegos:** los que han salido, para practicar sin dinero. La versión sale abajo.
 
-- **El sobre** no es una pestaña: se entra desde la portada, desde la bancarrota o con `_b.go('sobre')`, sin barra de abajo y con la flecha de volver.
+- **Correo** (`sobre`): el sobre del día.
 
-Encajar la escena con la página es cosa de `V.inset()`: cada pestaña dice cuánto espacio libre deja. `#shade` es el velo oscuro de cada una (`#app[data-view=…] #shade` en `style.css`).
+Encajar la escena con la página es cosa de `V.inset()`: cada sección dice cuánto espacio libre deja. `#shade` es el velo oscuro de cada una (`#app[data-view=…] #shade` en `style.css`).
+
+## La entrada y el menú
+
+- **Qué pasa:** cae una moneda ante las puertas, entra rodando y la cámara la sigue por la nave; cada golpe de la música enciende una lámpara; salta en silencio, se mete en la ranura, baja la palanca, y los rodillos se paran de abajo arriba formando el menú. Con el último golpe se descuelga medio cartel. La larga sale la primera vez de cada día; después, la corta (desde la ranura). Un toque la salta. En «Juegos» hay un «Ver la entrada».
+- **Un solo reloj:** `tl`, casado con la música. `TM` tiene los segundos de cada golpe de `m_intro.mp3`; si se cambia la música, se miden otra vez y se cambian ahí. Casi todo se calcula a partir de `tl`, así que saltar es adelantarlo.
+- **La nave** es un tramo de 8 unidades repetido cinco veces (los impares, reflejados), con la luz calculada en Blender y guardada en tres capas: la de su lámpara, la del tramo de atrás y la del de delante. Por eso se encienden de una en una con el resplandor que toca. Lo grande lleva mapa de luz (`casino_luz.webp`; `casino_luzf.webp` es la del último tramo, donde la tercera capa es la de la máquina) y lo menudo, la luz en los vértices (`luz0`, `luz1`). Los reflejos salen de `casino_env.jpg` corregidos con la forma de la sala.
+- **La fachada y la máquina** son fotos de Blender proyectadas sobre su propia geometría. Encima, en directo: neones, bombillas con su halo, rodillos, palanca, cartel, monedas y cartas.
+- **Los rodillos** los rellena `enMenu()` de `main.js` (título, valor, dibujo y a dónde va) y los pinta `cara()` de `entrada.js`. El de arriba usa el cartel del juego de hoy (`img/ID_cartel.webp`). Encima de cada uno hay un botón de verdad, invisible, que lo sigue. Hay cinco ventanas; una sección más pide cambiar `VENT` aquí y en `casino.py` y volver a hacer la foto.
+- **Arruinado:** la máquina se queda a media luz y el cartel parpadea (`g.ruina`).
+- **Rehacerlo:** `casino_arte.py` (alfombra, mármol, papel, madera, tapete) y `casino.py`: `prueba CÁMARA` para verlo rápido, `luz 96 1280` (40 minutos), `piezas`, `env`, `fondo 72 1250` y `puerta 56 1250` (más de media hora entre las dos) y `pega`. Los originales quedan en `~/m/cas_*`.
 
 ## El sobre
 
@@ -103,14 +117,18 @@ Encajar la escena con la página es cosa de `V.inset()`: cada pestaña dice cuá
 - Las pruebas van sin tarjeta gráfica: todo es entre diez y veinte veces más lento que en el móvil. Esperar con `wait_for_function`, no con tiempos fijos.
 - Pintar en un `WebGLRenderTarget` tiene 16 bits de profundidad: superficies muy juntas salen en zigzag. Acercar `near` y `far`.
 - Una animación de la web (`animate`) sobre algo que aún no está en la página se queda en su primer fotograma.
+- `requestAnimationFrame` lento: el tiempo que reciben los juegos (`dt`) se recorta a 50 ms; lo que vaya con música tiene que usar `V.raw`.
+- En Blender, una malla abierta con las caras del revés recibe la luz por detrás: `orienta()` de `casino.py` las coloca antes de cocer. Las curvas convertidas traen las tapas sueltas.
+- El oro no tiene luz difusa: para cocer se le quita lo metálico (`difuso()`).
 - Una simulación con premios de x100 necesita muchísimas partidas: mirar el margen de error antes de tocar los pagos.
 
 ## Probar
 
-- `python3 tools/prueba.py /tmp JUEGO "foto('a')" 390 760` abre un juego; dentro hay `p`, `foto`, `js`, `espera`, y `window._b` da la partida (`_b.set({...})`, `_b.skip(días)`, `_b.go('racha')`, `_b.enter(false)`). `DPR=2` para verlo nítido.
+- `python3 tools/prueba.py /tmp JUEGO "foto('a')" 390 760` abre la página de un juego (con `MENU=1` delante, el menú; con `MENU=larga` o `MENU=corta`, la entrada); dentro hay `p`, `foto`, `js`, `espera`, y `window._b` da la partida (`_b.set({...})`, `_b.skip(días)`, `_b.go('racha')`, `_b.enter(false)`). `DPR=2` para verlo nítido.
 - `pelicula('a', 2000, 150, antes="_b.V.game.toque(0,0)")` para el reloj del juego y saca una foto cada 150 ms de juego, por lento que vaya aquí. Es la manera de ver una animación de verdad.
 - `python3 tools/junta.py tira.jpg 800 a.png b.png` para verlas juntas.
 - `python3 tools/prueba.py /tmp domino "exec(open('tools/pruebas/racha.py').read())"` repasa la racha entera (unos diez minutos).
+- `MENU=larga python3 tools/prueba.py /tmp gota "exec(open('tools/pruebas/menu.py').read())"` repasa la entrada, el menú y las idas y vueltas (cuatro minutos).
 - `python3 tools/prueba.py /tmp gota "exec(open('tools/pruebas/sobre.py').read())"` repasa el sobre (dos minutos).
 - `node tools/pruebas/cuentas_gota.js` como modelo de simulación de pagos.
 - `python3 tools/paquete.py /tmp` prueba el paquete final con la partida de alguien que actualiza.
@@ -134,9 +152,12 @@ Encajar la escena con la página es cosa de `V.inset()`: cada pestaña dice cuá
 - **Noche del 30.** Este archivo, CLAUDE.md y las herramientas de prueba que solo existían en la sesión donde se hizo todo.
 
 - **31 dic, versión 6.** El sobre del día.
+- **31 dic, versión 7.** Entrada por el casino y menú en la tragaperras; se va la barra de pestañas.
 
 ## Pendiente y sin comprobar
 
+- **Entrada y menú en un móvil de verdad:** fluidez del recorrido, que la música empiece a la vez que la imagen y volumen de cada cosa.
+- **Idea propuesta y sin contestar:** una fortuna que no se pierda a medianoche y con la que ir restaurando el casino.
 - **Sobres:** protectores de racha y otras bonificaciones, cuando el jugador diga cuáles. Sin comprobar en un móvil: fluidez al subir de nivel (dos sobres a la vez) y volumen de los sonidos.
 - **Pararrayos:** bajar el ritmo para que se vea dónde cae cada rayo (nota del 30 dic).
 - Racha en un móvil de verdad: fluidez y volumen de los sonidos. El jugador aún no ha dicho nada de las versiones 4 y 5.

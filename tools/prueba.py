@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Abre el juego en un navegador de verdad y saca fotos.  python3 prueba.py DESTINO JUEGO 'pasos en python con p (pagina), foto(nombre), js(codigo), espera(ms)' [ancho alto]
-Pide: pip install playwright. El 3D va por software, asi que aqui todo es mucho mas lento que en un movil."""
+Entra directo a la página del juego; con MENU=1 se queda en el menú, y con MENU=larga o corta enseña la entrada. Pide: pip install playwright. El 3D va por software, asi que aqui todo es mucho mas lento que en un movil."""
 import sys, os, threading, http.server, functools
 from playwright.sync_api import sync_playwright
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); dest, juego, pasos = sys.argv[1:4]; w, h = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (390, 760)
@@ -22,6 +22,7 @@ with sync_playwright() as P:
             while d < cada: js(f"new Promise(ok=>{{__paso({paso});setTimeout(ok,0)}})"); d += paso
             u += cada
         return r
-    dia = {'gid': juego}; p.add_init_script(f"window.__juego='{juego}';localStorage.getItem('bankrupt')||localStorage.setItem('bankrupt',JSON.stringify({{v:2,seen:{{domino:1,pararrayos:1,gota:1,{juego}:1}},ver:999}}))")
+    dia = {'gid': juego}; p.add_init_script(f"window.__juego='{juego}';window.__entrada={'1' if os.environ.get('MENU') in ('larga', 'corta') else '0'};localStorage.getItem('bankrupt')||localStorage.setItem('bankrupt',JSON.stringify({{v:2,seen:{{domino:1,pararrayos:1,gota:1,{juego}:1}},ver:999}}))")
     p.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); p.add_style_tag(content=css); p.wait_for_function("document.getElementById('load').classList.contains('off')||document.getElementById('load').classList.contains('err')", timeout=120000); print('listo', p.inner_text('#load') if p.evaluate("document.getElementById('load').classList.contains('err')") else '')
+    if not os.environ.get('MENU'): js("_b.go('hoy')"); p.wait_for_function("_b.view=='hoy'&&_b.V.game&&_b.V.game.id=='%s'&&!document.querySelector('.carga')" % juego, timeout=120000); espera(400)
     exec(pasos); print('ms por imagen', round(js('_b.V.ms'))); b.close()
