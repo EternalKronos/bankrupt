@@ -89,7 +89,7 @@ Encajar la escena con la página es cosa de `V.inset()`: cada sección dice cuá
 
 ### Rehacer la película
 
-Todo en `tools/modelos/`. Los originales quedan en `~/m`.
+Todo en `tools/modelos/`. Los originales quedan en `~/m`. Además de lo que instala `preparar.sh`, pide `pip install numba OpenEXR`.
 
 1. `arte.py baraja`: la baraja. `naipes.py`: la física del castillo. `cine.py fuera`: la luz de la calle. Hace falta también `cas_luz.npz`, que sale de `casino.py luz 96 1280`.
 2. `cine.py rueda PLANOS ancho muestras cada carpeta`: los planos van de `A1` a `K`. Para probar, `cine.py rueda F 160 3 6 prev` y `revela.py hoja prev salida.jpg 160 1`: un segundo por imagen. La buena va a 460–576 de ancho con 7–8 muestras: unos 20 segundos por imagen y tres horas en total. Se salta las que ya están hechas.
