@@ -175,8 +175,9 @@ def vao(o, samples=48, dist=1.5, name='Color'):
     d = o.data
     if name in d.color_attributes: d.color_attributes.remove(d.color_attributes[name])
     d.color_attributes.new(name, 'BYTE_COLOR', 'POINT'); d.color_attributes.active_color = d.color_attributes[name]; s = bpy.context.scene; s.world.light_settings.distance = dist; s.cycles.samples = samples; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.bake(type='AO', target='VERTEX_COLORS')
-def pieza(path, o, ao=True, samples=40, dist=1.2, uv=None, dec=None, luz=()):
+def pieza(path, o, ao=True, samples=40, dist=1.2, uv=None, dec=None, luz=(), limpio=()):
     """modelo para el juego en un formato propio y ligero: Core.pieza(url, {nombre_material: material}) lo abre. dec=.5 deja la mitad de triangulos.
+    limpio: materiales que no llevan sombra en los vértices (caras grandes con pocos puntos, donde saldrían picos oscuros).
     luz: listas (esquinas, 3) de 0 a 1 con luz ya calculada; salen como atributos luz0, luz1..."""
     import json, struct
     if dec: mod(o, 'DECIMATE', ratio=dec); apply(o)
@@ -184,7 +185,9 @@ def pieza(path, o, ao=True, samples=40, dist=1.2, uv=None, dec=None, luz=()):
     d = o.data; bpy.context.view_layer.update(); d.calc_loop_triangles(); nl = len(d.loops); vi = np.empty(nl, np.int32); d.loops.foreach_get('vertex_index', vi); nr = np.empty(nl * 3, np.float32); d.corner_normals.foreach_get('vector', nr); nr = nr.reshape(-1, 3); co = np.empty(len(d.vertices) * 3, np.float32); d.vertices.foreach_get('co', co); M = np.array(o.matrix_world); co = co.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; nr = nr @ np.linalg.inv(M[:3, :3]); nr /= np.maximum(np.linalg.norm(nr, axis=1, keepdims=True), 1e-9)
     c = np.ones(len(d.vertices), np.float32)
     if ao: k = np.empty(len(d.vertices) * 4, np.float32); d.color_attributes['Color'].data.foreach_get('color_srgb', k); c = k.reshape(-1, 4)[:, 0]
-    G = lambda a: np.stack([a[:, 0], a[:, 2], -a[:, 1]], 1); p = G(co)[vi]; n = np.round(G(nr) * 127).astype(np.int8); lo = p.min(0); sz = np.maximum(p.max(0) - lo, 1e-6); q = np.round((p - lo) / sz * 65535).astype(np.uint16); a = np.round(np.clip(c[vi], 0, 1) * 65535).astype(np.uint16); a = (a >> 8) << 8; rows = [q.astype(np.int32), a[:, None].astype(np.int32), n.astype(np.int32)]
+    G = lambda a: np.stack([a[:, 0], a[:, 2], -a[:, 1]], 1); p = G(co)[vi]; n = np.round(G(nr) * 127).astype(np.int8); lo = p.min(0); sz = np.maximum(p.max(0) - lo, 1e-6); q = np.round((p - lo) / sz * 65535).astype(np.uint16); cl = c[vi]
+    if limpio: lm = np.zeros(nl, bool); [lm.__setitem__(slice(q.loop_start, q.loop_start + q.loop_total), True) for q in d.polygons if d.materials[q.material_index].name in limpio]; cl = np.where(lm, 1, cl)
+    a = np.round(np.clip(cl, 0, 1) * 65535).astype(np.uint16); a = (a >> 8) << 8; rows = [q.astype(np.int32), a[:, None].astype(np.int32), n.astype(np.int32)]
     if uv: u = np.empty(nl * 2, np.float32); d.uv_layers[uv].data.foreach_get('uv', u); rows.append(np.round(np.clip(u.reshape(-1, 2), 0, 1) * 65535).astype(np.int32))
     if len(luz):   # media de las esquinas que comparten punto y normal, para no multiplicar vertices
         _, k = np.unique(np.concatenate([rows[0], rows[2]], 1), axis=0, return_inverse=True); k = k.reshape(-1); cn = np.bincount(k)
