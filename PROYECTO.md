@@ -1,6 +1,6 @@
 # BankRupt por dentro
 
-Lo que hace falta saber para seguir trabajando desde cualquier sesión. Última puesta al día: 30 de diciembre de 2026, versión 5.
+Lo que hace falta saber para seguir trabajando desde cualquier sesión. Última puesta al día: 31 de diciembre de 2026, versión 6.
 
 ## Qué es
 
@@ -20,6 +20,8 @@ Cada día a las 00:00 (hora de Madrid) sale un juego de apuestas distinto. Se em
 - **Sin prisa.** Prefiere algo lento y muy cuidado a algo rápido.
 - **Racha:** acabar una partida al día enciende el fuego y suma; un día sin jugar la apaga y vuelve a cero; el color cambia con los días; hay recompensas como monedas. Fuego realista en el pebetero y de dibujo animado, bonito y currado, en el resto.
 
+- **Sobre del día:** al estilo de los premios que se golpean en otros juegos: se le va dando y cada toque puede mejorarlo de nivel o abrirlo. Uno al día. Por ahora da monedas para ese mismo día; más adelante quiere protectores de racha y otras bonificaciones. La apertura tiene que ser de lo más cuidado del juego: que se raje de verdad, que suene bien, que dé gusto.
+
 ## Empezar en una sesión nueva
 
 1. Conseguir el repositorio **con permiso de escritura** (en Claude: herramienta `add_repo`, owner `EternalKronos`, repo `bankrupt`, access `push`) y clonarlo como diga. Leer este archivo.
@@ -38,9 +40,9 @@ Cada día a las 00:00 (hora de Madrid) sale un juego de apuestas distinto. Se em
 | `juego/core.js` | Lo común: imagen, cámara, tiempo, sonido, chispas, botones, `escenario`, `pieza`, `entorno` |
 | `juego/ui.js` | Dibujos de la interfaz: billete, fichas, carteles, gráfico, llama de dibujo animado |
 | `juego/main.js` | Pestañas (`pages`), partida guardada (`S`), entrar y salir, notas, guía, novedades, puente con la app |
-| `juego/rules.js` | Cuentas puras sin pantalla: `D` Dominó, `P` Pararrayos, `G` La gota, `F` racha |
+| `juego/rules.js` | Cuentas puras sin pantalla: `D` Dominó, `P` Pararrayos, `G` La gota, `F` racha, `O` sobre |
 | `juego/domino.js`, `pararrayos.js`, `gota.js` | Los juegos. `gota.js` es el mejor ejemplo |
-| `juego/boveda.js`, `racha.js` | La caja fuerte y el templo del fuego: escenas con la misma forma que un juego |
+| `juego/boveda.js`, `racha.js`, `sobre.js` | La caja fuerte, el templo del fuego y la estafeta del sobre: escenas con la misma forma que un juego |
 | `juego/img`, `juego/snd` | Escenarios renderizados, modelos `.pza`, sonidos |
 | `tools/modelos/` | Los guiones de Blender que hacen todo lo de `img` (`bl.py` es la biblioteca) y la simulación de fuego |
 | `tools/` | Construir, probar, juntar fotos, comprobar lo publicado, recortar sonidos, hacer carteles |
@@ -53,22 +55,31 @@ La app 1.1 mira `canal/canal.json` al arrancar y al volver a ella si han pasado 
 
 La app solo carga archivos propios: nada de internet dentro del juego. Las notas son la excepción y salen por el puente nativo, que solo acepta formularios de Google. La entrada `juego` del canal es para la app 1.0 y se deja como está.
 
-**Publicar:** subir `v` y escribir dos o tres novedades cortas en `version.js` → `python3 tools/construir.py parche` → `python3 tools/paquete.py /tmp` → commit → `git pull --rebase` → `git push` → `python3 tools/verifica.py`. Si hay que rehacer un parche que aún no se ha subido: `git checkout -- canal && git clean -fdq canal` y otra vez.
+**Publicar:** subir `v` y escribir dos o tres novedades cortas en `version.js`, pasando la versión anterior a `antes` → `python3 tools/construir.py parche` → `python3 tools/paquete.py /tmp` → commit → `git pull --rebase` → `git push` → `python3 tools/verifica.py`. Si hay que rehacer un parche que aún no se ha subido: `git checkout -- canal && git clean -fdq canal` y otra vez.
 
 ## Partida guardada
 
 `localStorage.bankrupt`, siempre a través de `clean()` en `main.js`, que aguanta partidas viejas o estropeadas. **Un campo nuevo tiene que entrar en `clean()`** (si no, se borra al abrir) y, si es del día, reiniciarse en `roll()`.
 
-`day` y `g` día y juego de hoy · `cash` para jugar · `safe` guardado en la caja · `played` jugadas · `bust` arruinado · `log` evolución del dinero · `best` mejor jugada · `x` monedas que hoy han salido de cofres · `hist` últimos 120 días · `r` racha (`n` días, `d` último, `ini` primero, `max` récord, `v` último visto encender, `pend` cofres sin abrir) · `q`, `qt`, `env` nota, comentario y notas por enviar · `gs` totales por juego · `seen` juegos aprendidos · `ver` última versión vista.
+`day` y `g` día y juego de hoy · `cash` para jugar · `safe` guardado en la caja · `played` jugadas · `bust` arruinado · `log` evolución del dinero · `best` mejor jugada · `x` monedas que hoy han salido de regalos (cofres y sobre) · `so` sobre de hoy (`n` nivel 0–5, `t` toques, `a` abierto, `k` clase de premio, `m` cuánto) · `hist` últimos 120 días · `r` racha (`n` días, `d` último, `ini` primero, `max` récord, `v` último visto encender, `pend` cofres sin abrir) · `q`, `qt`, `env` nota, comentario y notas por enviar · `gs` totales por juego · `seen` juegos aprendidos · `ver` última versión vista.
 
 ## Las pestañas
 
-- **Hoy:** el juego del día moviéndose de fondo, billete con el dinero, telón del de mañana, chip de la racha y nota.
+- **Hoy:** el juego del día moviéndose de fondo, billete con el dinero, telón del de mañana, chip de la racha, el sobre mientras esté sin abrir y nota. `--hy` es dónde empieza el título: el velo oscuro lo sigue para que el texto se lea siempre.
 - **Banco:** cámara acorazada. Lo que se guarda ya no se pierde, pero ese día no se puede volver a jugar. Se gira el volante para guardar.
 - **Racha:** templo con el fuego, camino de cofres, calendario de llamas y ficha de cada día. Detalles en GUIA.md, «La racha».
 - **Juegos:** los que han salido, para practicar sin dinero. La versión sale abajo.
 
+- **El sobre** no es una pestaña: se entra desde la portada, desde la bancarrota o con `_b.go('sobre')`, sin barra de abajo y con la flecha de volver.
+
 Encajar la escena con la página es cosa de `V.inset()`: cada pestaña dice cuánto espacio libre deja. `#shade` es el velo oscuro de cada una (`#app[data-view=…] #shade` en `style.css`).
+
+## El sobre
+
+- **Cuentas** en `Rules.O`: `TOQUE` (probabilidad de subir y de abrirse por nivel; lo que falta es que aguante; el primer toque nunca lo abre) y `PREMIOS`. `node tools/pruebas/cuentas_sobre.js` dice cómo queda el reparto: papel 20 %, esmeralda 31, zafiro 23, amatista 15, rubí 7,5 y oro 3; de media unas 670 monedas, y la mitad de los días menos de 250.
+- **Se decide y se guarda en cada toque**, antes de la animación, y las monedas se abonan en el momento de abrirse. Cerrar la app no sirve para repetir ni hace perder nada.
+- **Añadir otro premio** (un protector de racha, por ejemplo): una línea en `Rules.O.PREMIOS` del nivel que toque con su `k` y su peso `p`; su efecto en `PREMIA` de `main.js`; su dibujo del vale en `CENTRO` de `sobre.js`; y en `cae()` de `pages.sobre` lo que se enseña si no son monedas.
+- **Cómo está hecho:** cuatro hojas (delante y detrás, cuerpo y tira de arriba) que se doblan en el sombreador con `def()`: hinchado, golpe del dedo, onda, boca que se abre y tira que se enrolla. `jag()` es por dónde se rasga. Al subir de nivel hay dos sobres y cada uno descarta su lado de un círculo que crece. El papel de cada nivel (color, relieve y metal) lo hace `tools/modelos/sobre_arte.py`; la estafeta y los lacres, `sobre.py`; las miniaturas de la portada, `sobre_mini.py`. El dorso lleva el matasellos con la fecha del día.
 
 ## Decisiones y por qué
 
@@ -90,13 +101,17 @@ Encajar la escena con la página es cosa de `V.inset()`: cada pestaña dice cuá
 - El sombreado por vértices (`pieza`) ennegrece tablas y cajas con pocos vértices en rincones: subdividir o bajar su peso en el material.
 - Los nombres de clase de CSS son cortos y chocan: buscar antes de estrenar uno.
 - Las pruebas van sin tarjeta gráfica: todo es entre diez y veinte veces más lento que en el móvil. Esperar con `wait_for_function`, no con tiempos fijos.
+- Pintar en un `WebGLRenderTarget` tiene 16 bits de profundidad: superficies muy juntas salen en zigzag. Acercar `near` y `far`.
+- Una animación de la web (`animate`) sobre algo que aún no está en la página se queda en su primer fotograma.
 - Una simulación con premios de x100 necesita muchísimas partidas: mirar el margen de error antes de tocar los pagos.
 
 ## Probar
 
 - `python3 tools/prueba.py /tmp JUEGO "foto('a')" 390 760` abre un juego; dentro hay `p`, `foto`, `js`, `espera`, y `window._b` da la partida (`_b.set({...})`, `_b.skip(días)`, `_b.go('racha')`, `_b.enter(false)`). `DPR=2` para verlo nítido.
+- `pelicula('a', 2000, 150, antes="_b.V.game.toque(0,0)")` para el reloj del juego y saca una foto cada 150 ms de juego, por lento que vaya aquí. Es la manera de ver una animación de verdad.
 - `python3 tools/junta.py tira.jpg 800 a.png b.png` para verlas juntas.
 - `python3 tools/prueba.py /tmp domino "exec(open('tools/pruebas/racha.py').read())"` repasa la racha entera (unos diez minutos).
+- `python3 tools/prueba.py /tmp gota "exec(open('tools/pruebas/sobre.py').read())"` repasa el sobre (dos minutos).
 - `node tools/pruebas/cuentas_gota.js` como modelo de simulación de pagos.
 - `python3 tools/paquete.py /tmp` prueba el paquete final con la partida de alguien que actualiza.
 - Mirar siempre 390×760 y 1280×760.
@@ -118,8 +133,11 @@ Encajar la escena con la página es cosa de `V.inset()`: cada pestaña dice cuá
 - **Versión 5.** Fuego simulado con leña y brasas en el pebetero; llama de dibujo animado en la interfaz.
 - **Noche del 30.** Este archivo, CLAUDE.md y las herramientas de prueba que solo existían en la sesión donde se hizo todo.
 
+- **31 dic, versión 6.** El sobre del día.
+
 ## Pendiente y sin comprobar
 
+- **Sobres:** protectores de racha y otras bonificaciones, cuando el jugador diga cuáles. Sin comprobar en un móvil: fluidez al subir de nivel (dos sobres a la vez) y volumen de los sonidos.
 - **Pararrayos:** bajar el ritmo para que se vea dónde cae cada rayo (nota del 30 dic).
 - Racha en un móvil de verdad: fluidez y volumen de los sonidos. El jugador aún no ha dicho nada de las versiones 4 y 5.
 - Primera madrugada de la tarea automática (31 dic): revisar que publica el juego del 1 de enero y con qué nivel.

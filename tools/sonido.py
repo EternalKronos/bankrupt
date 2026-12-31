@@ -1,7 +1,7 @@
 # Recorta un efecto de Epidemic Sound y lo deja en juego/snd. Antes hay que buscarlo con SearchSoundEffects guardando el resultado en un archivo.
 # python3 sonido.py "titulo exacto" nombre inicio duracion [volumen] [bucle]
 import sys,json,glob,subprocess,os
-t,n,s,d=sys.argv[1:5]; v=sys.argv[5] if len(sys.argv)>5 else '1'
+t,n,s,d=sys.argv[1:5]; s=str(float(s)); v=sys.argv[5] if len(sys.argv)>5 else '1'
 for f in glob.glob('/tmp/claude-tool-results/*/*.txt'):
     try: j=json.load(open(f))
     except Exception: continue

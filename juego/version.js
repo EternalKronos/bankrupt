@@ -1,5 +1,10 @@
-/* Número de esta versión del juego. Cada parche sube v en uno; las notas salen al abrir después de actualizar. */
+/* Número de esta versión del juego. Cada parche sube v en uno; las notas salen al abrir después de actualizar.
+   Al sacar otra, la que había pasa entera a la cabeza de «antes» (con quedarse las cinco últimas basta): quien se salta una versión ve también lo de esa.
+   img es opcional: una foto de juego/img para la ficha; si ninguna de las que se enseñan la tiene, sale el cartel del juego de hoy. */
 window.VERSION = {
-  v: 5, titulo: 'Fuego nuevo',
-  notas: ['El fuego del templo arde de verdad, con su leña y sus brasas', 'Llamas nuevas en la portada, el camino y el calendario']
+  v: 6, titulo: 'Tienes correo', img: 'nov_sobre.webp',
+  notas: ['Un sobre cada día. Dale con el dedo: puede mejorar o rajarse', 'Seis niveles, de papel a oro', 'Lo que salga es para jugar ese mismo día'],
+  antes: [
+    { v: 5, titulo: 'Fuego nuevo', notas: ['El fuego del templo arde de verdad, con su leña y sus brasas', 'Llamas nuevas en la portada, el camino y el calendario'] }
+  ]
 };

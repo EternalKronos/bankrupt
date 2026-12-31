@@ -60,6 +60,19 @@ const Rules = (() => {
     suma(r, dia) { const k = r.d ? F.dist(r.d, dia) : 9; if (k <= 0) return false; if (k > 1) { r.n = 0; r.ini = dia; } r.n++; r.d = dia; r.max = Math.max(r.max || 0, r.n); const m = F.premio(r.n); if (m) r.pend.push({ n: r.n, m }); return true; },
     nueva: () => ({ n: 0, d: '', ini: '', max: 0, v: '', pend: [] })
   };
-  return { D, P, G, F };
+  /* SOBRE: uno al día. Cada toque puede no hacer nada, subirlo de nivel o abrirlo. El primero nunca lo abre.
+     o = { n: nivel (0–5), t: toques, a: abierto, k: qué ha tocado, m: cuánto }. Para añadir otros premios: una línea en PREMIOS con su k, y su efecto en main.js (premios) y su dibujo en sobre.js (vale). */
+  const O = {
+    NIVEL: ['Papel', 'Esmeralda', 'Zafiro', 'Amatista', 'Rubí', 'Oro'],
+    /* por nivel: probabilidad de subir y de abrirse con cada toque; lo que falta es que aguante */
+    TOQUE: [[.38, .18], [.34, .22], [.30, .28], [.25, .34], [.18, .42], [0, .6]],
+    /* p: peso dentro de su nivel; de, a: mínimo y máximo; r: a qué se redondea */
+    PREMIOS: [[{ k: 'monedas', p: 1, de: 60, a: 120, r: 10 }], [{ k: 'monedas', p: 1, de: 150, a: 250, r: 10 }], [{ k: 'monedas', p: 1, de: 300, a: 500, r: 25 }], [{ k: 'monedas', p: 1, de: 700, a: 1200, r: 50 }], [{ k: 'monedas', p: 1, de: 1500, a: 2500, r: 100 }], [{ k: 'monedas', p: 1, de: 5000, a: 8000, r: 250 }]],
+    nuevo: () => ({ n: 0, t: 0, a: false, k: '', m: 0 }),
+    saca(n, rnd = Math.random) { const l = O.PREMIOS[n]; let x = rnd() * l.reduce((s, q) => s + q.p, 0); const q = l.find(z => (x -= z.p) < 0) || l[l.length - 1]; return { k: q.k, m: Math.round((q.de + rnd() * (q.a - q.de)) / q.r) * q.r }; },
+    /* un toque; cambia o y dice qué ha pasado */
+    toca(o, rnd = Math.random) { if (o.a) return 'ya'; o.t++; const [s, c] = O.TOQUE[o.n], x = rnd(); if (x < s) { o.n++; return 'sube'; } if (x > 1 - c && o.t > 1) { o.a = true; Object.assign(o, O.saca(o.n, rnd)); return 'abre'; } return 'aguanta'; }
+  };
+  return { D, P, G, F, O };
 })();
 if (typeof module != 'undefined') module.exports = Rules;
