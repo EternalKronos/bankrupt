@@ -1,10 +1,10 @@
 # BankRupt por dentro
 
-Lo que hace falta saber para seguir trabajando desde cualquier sesión. Última puesta al día: 1 de enero de 2027, versión 16.
+Lo que hace falta saber para seguir trabajando desde cualquier sesión. Última puesta al día: 1 de enero de 2027, versión 17.
 
 ## Qué es
 
-Cada día a las 00:00 (hora de Madrid) sale un juego de apuestas distinto. Se empieza con 1.000 monedas ficticias y hay todo el día para hacer la mayor fortuna posible con ese juego. A medianoche se cierra la cuenta y se vuelve a 1.000. No hay dinero real en ningún sitio ni se puede comprar nada.
+Cada día a las 00:00 (hora de Madrid) sale un juego de apuestas distinto. Se empieza con 1.000 monedas ficticias y hay todo el día para hacer la mayor fortuna posible con ese juego. A medianoche se cierra la cuenta y se vuelve a 1.000, pero lo guardado en la caja se queda y se va sumando. No hay dinero real en ningún sitio ni se puede comprar nada.
 
 ## Lo que quiere el jugador (y no hay que volver a preguntarle)
 
@@ -65,14 +65,14 @@ La app solo carga archivos propios: nada de internet dentro del juego. Las notas
 
 `localStorage.bankrupt`, siempre a través de `clean()` en `main.js`, que aguanta partidas viejas o estropeadas. **Un campo nuevo tiene que entrar en `clean()`** (si no, se borra al abrir) y, si es del día, reiniciarse en `roll()`.
 
-`day` y `g` día y juego de hoy · `ent` último día que vio la entrada larga y `peli` qué película era (subir el 2 de `main.js` al estrenar otra) · `cash` para jugar · `safe` guardado en la caja · `played` jugadas · `bust` arruinado · `log` evolución del dinero · `best` mejor jugada · `x` monedas que hoy han salido de regalos (cofres y sobre) · `so` sobre de hoy (`n` nivel 0–5, `t` toques, `a` abierto, `k` clase de premio, `m` cuánto) · `hist` últimos 120 días · `r` racha (`n` días, `d` último, `ini` primero, `max` récord, `v` último visto encender, `pend` cofres sin abrir) · `q`, `qt`, `env` nota, comentario y notas por enviar · `gs` totales por juego · `ent` último día que se vio la entrada larga · `seen` juegos aprendidos · `ver` última versión vista.
+`day` y `g` día y juego de hoy · `ent` último día que vio la entrada larga y `peli` qué película era (subir el 2 de `main.js` al estrenar otra) · `cash` para jugar · `safe` todo lo guardado en la caja, no se reinicia nunca · `sh` lo guardado hoy (con `cash` hace el total del día, y decide si hay ruina) · `played` jugadas · `bust` arruinado · `log` evolución del dinero · `best` mejor jugada · `x` monedas que hoy han salido de regalos (cofres y sobre) · `so` sobre de hoy (`n` nivel 0–5, `t` toques, `a` abierto, `k` clase de premio, `m` cuánto) · `hist` últimos 120 días · `r` racha (`n` días, `d` último, `ini` primero, `max` récord, `v` último visto encender, `pend` cofres sin abrir) · `q`, `qt`, `env` nota, comentario y notas por enviar · `gs` totales por juego · `ent` último día que se vio la entrada larga · `seen` juegos aprendidos · `ver` última versión vista.
 
 ## Las secciones
 
 No hay barra de pestañas. Se entra al **menú** (`go('menu')`) y desde ahí a cada sección; la flecha de arriba, el logotipo y el botón de atrás del móvil vuelven al menú, y de una partida se vuelve a la página del juego. Tocar el dinero de arriba lleva al Banco. Cambiar de escena va con un fundido (`open()` de `main.js`, no `Core.open` a pelo), menos entre el menú y el juego de hoy, que es un solo movimiento (ver «La portada»).
 
 - **Juego de hoy** (`hoy`): la portada. Solo el título, hecho con cosas del juego, y el botón; una estrella arriba para la nota cuando ya se ha jugado. Aprender sale solo la primera vez y luego está en el `?` de la mesa.
-- **Banco:** cámara acorazada. Lo que se guarda ya no se pierde, pero ese día no se puede volver a jugar. Se gira el volante para guardar.
+- **Banco:** cámara acorazada. Lo que se guarda se queda para siempre y se suma de un día a otro; no se puede sacar. Se gira el volante para guardar.
 - **Racha:** templo con el fuego, camino de cofres, calendario de llamas y ficha de cada día. Detalles en GUIA.md, «La racha».
 - **Juegos:** los que han salido, para practicar sin dinero. La versión sale abajo.
 
@@ -134,6 +134,7 @@ La máquina: `fortuna.py prueba todo 12 620`, `fotos 16 2000`, `icono 24`, `piez
 - **Fuego realista:** simulación de fluidos propia sumada de frente y guardada sin color en una tira de 80 fotogramas. El simulador que trae Blender no funciona en el módulo de Python que se instala aquí.
 - **Los cofres no caducan** aunque se pierda la racha, y sus monedas valen el día en que se abren. Así pueden rescatar un día de ruina. Decisión de quien programa, contada al jugador; puede cambiar.
 - **Objetos pintados con numpy** (`filo_juguetes.py`): se despliega el juguete entero en una textura, se hornea la posición de cada punto y la pintura son dibujos en 3D (manchas, ojos, letras). Es lo que da más detalle por menos peso: unos 100 KB por juguete.
+- **La caja no se vacía a medianoche** (versión 17). Antes sí, y el jugador lo vivió como un fallo: lo guardado es guardado. Al actualizar se devuelve lo que se tenía al cerrar cada día de `hist` (dinero de mesa incluido, porque lo de la caja no se apuntaba aparte); se hace una sola vez, cuando la partida no trae `sh`.
 - **Practicar no cuenta** ni para el dinero ni para la racha.
 - **La mesa se queda entre el 4 % y el 8 %** y no se dice en ningún sitio.
 - **Pararrayos y Dominó se conservan** aunque el primero tenga pegas: salen en la pestaña Juegos.
@@ -172,6 +173,7 @@ La máquina: `fortuna.py prueba todo 12 620`, `fotos 16 2000`, `icono 24`, `piez
 - `python3 tools/prueba.py /tmp gota "exec(open('tools/pruebas/sobre.py').read())"` repasa el sobre (dos minutos).
 - `node tools/pruebas/cuentas_gota.js` como modelo de simulación de pagos.
 - `node tools/pruebas/cuentas_filo.js 20000`: lo calculado y lo que sale, apuesta por apuesta, en cada parada de Al filo.
+- `MENU=1 python3 tools/prueba.py /tmp filo "exec(open('tools/pruebas/caja.py').read())"` repasa la caja: guardar, medianoche, reabrir, actualizar y ruina (un minuto).
 - `python3 tools/paquete.py /tmp` prueba el paquete final con la partida de alguien que actualiza.
 - `MENU=1 python3 tools/prueba.py /tmp filo "exec(open('tools/pruebas/portada.py').read())"` repasa la portada de un juego: entrar por la ventana, tocar, jugar, volver, salir a mitad y arruinado (dos minutos).
 - Mirar siempre 411×860, 360×640 y 1280×760.
@@ -202,12 +204,14 @@ La máquina: `fortuna.py prueba todo 12 620`, `fotos 16 2000`, `icono 24`, `piez
 
 - **Noche del 31, versiones 15 y 16.** Portadas: cada juego con su título en 3D, su botón y su música; se entra por la ventana de la tragaperras sin corte. Desaparece la página con fecha, dinero, explicación, billete y «Mañana».
 
+- **1 ene 2027, versión 17.** La caja se conserva de un día para otro y se devuelve lo perdido.
+
 ## Pendiente y sin comprobar
 
 - **Portadas en un móvil de verdad:** fluidez (sobre todo al cruzar la ventana, que copia la pantalla entera), volumen de las cuatro músicas, y si inclinar el móvil se nota y no molesta.
 
 - **Entrada y menú en un móvil de verdad:** que la película se vea sin tirones, que la música vaya a la vez que la imagen, el volumen de cada cosa y la fluidez de la máquina.
-- **Idea propuesta y sin contestar:** una fortuna que no se pierda a medianoche y con la que ir restaurando el casino.
+- **Sin decidir por el jugador:** para qué sirve lo que se acumula en la caja (sacarlo para jugar, restaurar el casino…). Por ahora solo se acumula.
 - **Sobres:** protectores de racha y otras bonificaciones, cuando el jugador diga cuáles. Sin comprobar en un móvil: fluidez al subir de nivel (dos sobres a la vez) y volumen de los sonidos.
 - **Pararrayos:** bajar el ritmo para que se vea dónde cae cada rayo (nota del 30 dic).
 - Racha en un móvil de verdad: fluidez y volumen de los sonidos. El jugador aún no ha dicho nada de las versiones 4 y 5.
