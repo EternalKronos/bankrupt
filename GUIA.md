@@ -33,7 +33,7 @@ Si no da tiempo a algo tan bueno como debería, se recorta la idea, no el acabad
 
 ## Un juego por dentro
 
-`juego/ID.js` hace `Core.games.push({...})` y se carga solo cuando hace falta. Copiar la estructura de `gota.js` (el mejor ejemplo).
+`juego/ID.js` hace `Core.games.push({...})` y se carga solo cuando hace falta. Copiar la estructura de `gota.js` (el mejor ejemplo), o la de `maletas.js` si hay rivales, esperas y preguntas a mitad de la jugada (`pregunta`).
 
 - `id`, `load()` (asíncrono: fotos, modelos, geometría), `enter()`, `leave()` (apagar sonidos y dejar `cam.fov = 30`, `S.ey = 0`), `hub()` (volver a la portada), `port` (la portada), `size()`, `tick(dt, t)`, `down/move/up(e)`.
 - `dock(api)` se llama al sentarse a la mesa y después de cada jugada: pinta los mandos. `playing` es verdadero mientras hay una jugada en marcha.

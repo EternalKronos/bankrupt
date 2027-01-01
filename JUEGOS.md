@@ -6,6 +6,7 @@
 | 30 dic 2026 | Pararrayos | A qué antenas toca el rayo al saltar | Colocar y «cobra o sigue» | Azoteas de una ciudad |
 | 31 dic 2026 | La gota | Qué copas se llenan con una jarra de cantidad desconocida | Repartir monedas y pagar por otra jarra, con riesgo de derrumbe | Salón de Nochevieja |
 | 1 ene 2027 | Al filo | Qué juguete de cuerda para más cerca del borde de la mesa, o cuáles se caen | Carrera con cuotas que cambian: se apuesta antes de salir y en cada parada, y se puede pagar una vuelta de llave | Juguetería de noche |
+| 2 ene 2027 | Sin dueño | Cuánto vale una maleta perdida cuyo escáner solo insinúa lo que lleva | Subasta contra tres rivales: cuál, hasta qué precio aguantar y si vender un bulto a ciegas | Sala de recogida de un aeropuerto de noche |
 
 ## Lo aprendido
 
@@ -18,7 +19,10 @@
 - El primer fuego de la racha era ruido coloreado y se notaba. Fuego, agua, humo o tela: simulados o renderizados, no improvisados con un sombreador. En la interfaz, dibujo animado bien hecho.
 - En su móvil Pararrayos va fluido (17 ms por imagen), así que hay margen para ese nivel de detalle.
 
-- **Al filo** (aún sin nota) nace de las dos primeras: nada de colocar y cobrar, varias decisiones por jugada, y la última cuerda va de uno en uno para que se vea quién para y quién se cae. Las cuotas salen de probabilidades exactas en cada parada, así que apostar a mitad cuesta lo mismo que hacerlo al principio.
+- **Al filo, un 7.** Nace de las dos primeras: nada de colocar y cobrar, varias decisiones por jugada, y la última cuerda va de uno en uno para que se vea quién para y quién se cae. Las cuotas salen de probabilidades exactas en cada parada, así que apostar a mitad cuesta lo mismo que hacerlo al principio.
+
+- Lo mejor de Al filo para él: que las apuestas lleven estrategia. Es la dirección que quiere. Lo peor: que las probabilidades fueran casi siempre las mismas, con el mismo favorito y el mismo difícil. **En cada partida tienen que cambiar de verdad**, no un 10 %.
+- **Sin dueño** (aún sin nota) sale de ahí: no hay cuotas puestas por la mesa, el jugador calcula lo que vale la maleta y se planta donde quiera. Cada tanda trae una tranquila, una viva y una loca, en orden y con objetos distintos. Jugar bien devuelve cerca del 96 %; aguantar siempre, el 94,5 %; vender siempre a ciegas, algo menos. El rival que duda casi siempre está en su tope: es información que se aprende mirando. Uno de cada cien objetos es de oro macizo y vale seis veces más; no se explica, es sorpresa.
 
 ## Dónde están las notas
 
@@ -26,4 +30,4 @@ En la hoja de cálculo de Google «Notas de BankRupt (respuestas)», id `1wKxqY1
 
 ## Ideas guardadas (sin usar)
 
-Subasta de un trastero a oscuras con una linterna. Un ascensor de hotel que para donde quiere. Pesca con imán en un canal. Relojes de cuco que salen a destiempo. Pasarela de equipajes de aeropuerto. Una cocina con ollas a presión. Palomas mensajeras con viento cambiante. Máquina de escribir que redacta una carta. Tren nocturno que cambia de agujas. Bolas de lotería en una pecera. Horno de vidrio soplado. Bazar de alfombras con regateo. Máquina de ganchos con contrapesos. Glaciar que se desprende. Ruleta de lavandería. Teatro de sombras. Embalse que se llena.
+Un ascensor de hotel que para donde quiere. Pesca con imán en un canal. Relojes de cuco que salen a destiempo.  Una cocina con ollas a presión. Palomas mensajeras con viento cambiante. Máquina de escribir que redacta una carta. Tren nocturno que cambia de agujas. Bolas de lotería en una pecera. Horno de vidrio soplado. Bazar de alfombras con regateo. Máquina de ganchos con contrapesos. Glaciar que se desprende. Ruleta de lavandería. Teatro de sombras. Embalse que se llena.

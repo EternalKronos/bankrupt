@@ -74,6 +74,27 @@ const Rules = (() => {
     /* precio de darle otra vuelta de llave a i antes de la última cuerda: lo que mejora tus apuestas, con su comisión */
     llave(c, b, now, i) { if (c.n != 2 || c.extra >= 0 || c.cae[i]) return null; const s = b.reduce((a, q) => a + q.n, 0), p = A.prob(c, i), g = A.vale(b, p) - A.vale(b, now); return { cost: Math.max(1, Math.ceil(s * .03), Math.ceil(g / .94)), p, g }; }
   };
+  /* ---------------- Sin dueño ----------------
+     Subasta de maletas perdidas. Cada maleta lleva tres bultos y el escáner no sabe si cada uno es una cosa (lo barato, b) o la otra (lo bueno, a); q es la probabilidad de lo bueno.
+     Todo va en veces la salida (1 = lo que se puja al abrir). Entrar deja una señal; si te retiras, se pierde. Los rivales tienen un tope alrededor de lo que vale de media la maleta. */
+  const U = {
+    SENAL: .1, PASO: .06, ORO: .01, XORO: 6, CL: ['cil', 'disco', 'caja', 'frasco', 'bolo', 'huevo'], TOPE: [.9, 1.22],
+    /* q y cuántas veces vale lo bueno lo que lo barato, para el bulto gordo y los otros dos */
+    TIPO: { calma: [[.45, .68, 3, 4.5], [.4, .65, 2.5, 4], [.34, .33, .33]], viva: [[.16, .3, 9, 14], [.35, .6, 3, 5], [.5, .25, .25]], loca: [[.03, .08, 45, 70], [.3, .55, 3, 6], [.56, .22, .22]] },
+    lote(tipo, rnd = Math.random) { const [g, c, s] = U.TIPO[tipo], e = 1.06 + rnd() * .34, l = U.CL.slice(), E = e / (1 + U.ORO * (U.XORO - 1)), o = s.map((w, i) => { const [q0, q1, k0, k1] = i ? c : g, q = Math.round((q0 + rnd() * (q1 - q0)) * 100) / 100, k = k0 + rnd() * (k1 - k0), m = E * w * (i ? .85 + rnd() * .3 : 1), b = m / (1 + q * (k - 1)); return { c: l.splice(Math.floor(rnd() * l.length), 1)[0], q, b, a: b * k }; }); for (let i = 2; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return { tipo, o }; },
+    tanda(rnd = Math.random) { const t = ['calma', 'viva', 'loca']; for (let i = 2; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t.map(k => U.lote(k, rnd)); },
+    media: l => l.o.reduce((a, o) => a + (o.v != null ? o.v : U.una(o)), 0), una: o => (o.q * o.a + (1 - o.q) * o.b) * (1 + U.ORO * (U.XORO - 1)),
+    /* topes de los tres rivales */
+    sala(l, rnd = Math.random) { const t = U.media(l) * (U.TOPE[0] + rnd() * (U.TOPE[1] - U.TOPE[0])), r = [t, t * (.78 + rnd() * .22), t * (.68 + rnd() * .3)]; for (let i = 2; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; },
+    /* quién sube a este precio (-1 nadie) y si duda: casi siempre que duda es que no puede más */
+    sube(r, p, ult, rnd = Math.random) { const s = [0, 1, 2].filter(i => r[i] >= p); if (!s.length) return null; const l = s.length > 1 ? s.filter(i => i != ult) : s, i = l[Math.floor(rnd() * l.length)]; return { i, duda: rnd() < (r[i] < p + 2 * U.PASO ? .8 : .12) }; },
+    /* lo que da un rival por un bulto sin abrir: el que más mueve la cuenta */
+    oferta(l, rnd = Math.random) { const d = l.o.map(o => Math.sqrt(o.q * (1 - o.q)) * (o.a - o.b)), i = d.indexOf(Math.max(...d)); return { i, x: U.una(l.o[i]) * (.88 + rnd() * .17) }; },
+    /* lo que sale de verdad: 0 lo barato, 1 lo bueno; oro, de oro macizo */
+    abre(o, rnd = Math.random) { const s = rnd() < o.q ? 1 : 0, oro = rnd() < U.ORO; return { s, oro, v: (s ? o.a : o.b) * (oro ? U.XORO : 1) }; },
+    /* probabilidad de sacar más de lo que cuesta; los bultos vendidos llevan v */
+    gana(l, coste) { let r = [[1, 0]]; for (const o of l.o) { const n = []; for (const [p, x] of r) { if (o.v != null) { n.push([p, x + o.v]); continue; } for (const [q, v] of [[o.q, o.a], [1 - o.q, o.b]]) n.push([p * q * (1 - U.ORO), x + v], [p * q * U.ORO, x + v * U.XORO]); } r = n; } return r.reduce((a, [p, x]) => a + (x > coste + 1e-9 ? p : 0), 0); }
+  };
   /* RACHA: un día por cada día con alguna partida acabada. Si se salta uno, vuelve a cero. Los cofres sin abrir no se pierden.
      r = { n: días, d: último día, ini: primer día de esta racha, max: récord, v: último día que se ha visto encender, pend: [{ n, m }] } */
   const F = {
@@ -100,6 +121,6 @@ const Rules = (() => {
     /* un toque; cambia o y dice qué ha pasado */
     toca(o, rnd = Math.random) { if (o.a) return 'ya'; o.t++; const [s, c] = O.TOQUE[o.n], x = rnd(); if (x < s) { o.n++; return 'sube'; } if (x > 1 - c && o.t > 1) { o.a = true; Object.assign(o, O.saca(o.n, rnd)); return 'abre'; } return 'aguanta'; }
   };
-  return { D, P, G, A, F, O };
+  return { D, P, G, A, U, F, O };
 })();
 if (typeof module != 'undefined') module.exports = Rules;

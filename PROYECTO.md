@@ -1,6 +1,6 @@
 # BankRupt por dentro
 
-Lo que hace falta saber para seguir trabajando desde cualquier sesión. Última puesta al día: 1 de enero de 2027, versión 17.
+Lo que hace falta saber para seguir trabajando desde cualquier sesión. Última puesta al día: 1 de enero de 2027, versión 18.
 
 ## Qué es
 
@@ -42,9 +42,9 @@ Cada día a las 00:00 (hora de Madrid) sale un juego de apuestas distinto. Se em
 | `juego/core.js` | Lo común: imagen, cámara, tiempo, sonido, chispas, botones, `escenario`, `pieza`, `entorno` |
 | `juego/ui.js` | Dibujos de la interfaz: billete, fichas, carteles, gráfico, llama de dibujo animado |
 | `juego/main.js` | Pestañas (`pages`), partida guardada (`S`), entrar y salir, notas, guía, novedades, puente con la app |
-| `juego/rules.js` | Cuentas puras sin pantalla: `D` Dominó, `P` Pararrayos, `G` La gota, `A` Al filo, `F` racha, `O` sobre |
+| `juego/rules.js` | Cuentas puras sin pantalla: `D` Dominó, `P` Pararrayos, `G` La gota, `A` Al filo, `U` Sin dueño, `F` racha, `O` sobre |
 | `juego/portada.js` | La portada de los juegos: botón en 3D, música, orden de entrada y salida, precinto de arruinado y título de serie |
-| `juego/domino.js`, `pararrayos.js`, `gota.js`, `filo.js` | Los juegos. `gota.js` es el mejor ejemplo; `filo.js`, el de personajes que se mueven |
+| `juego/domino.js`, `pararrayos.js`, `gota.js`, `filo.js`, `maletas.js` | Los juegos. `gota.js` es el mejor ejemplo; `filo.js`, el de personajes que se mueven |
 | `juego/entrada.js` | La entrada por el casino y el menú de la tragaperras |
 | `juego/boveda.js`, `racha.js`, `sobre.js` | La caja fuerte, el templo del fuego y la estafeta del sobre: escenas con la misma forma que un juego |
 | `juego/img`, `juego/snd` | Escenarios renderizados, modelos `.pza`, sonidos |
@@ -114,8 +114,9 @@ La máquina: `fortuna.py prueba todo 12 620`, `fotos 16 2000`, `icono 24`, `piez
 - **Por la ventana.** Al tocar la ventana de la tragaperras, `paso` (`main.js`) hace una copia de lo que se ve, le recorta el hueco de la ventana (`g.ventana()` de `entrada.js`) y pone el juego de verdad, ya en marcha, detrás y encogido para que encaje. La copia crece hasta que la ventana se come la pantalla; al volver, al revés. Para que no se note, el cartel del juego es un trozo de su propia portada (`tools/cartel.py`) y `alto` y `corte` dicen dónde va el título. El juego se carga y se calienta (`Portada.prepara`, `Core.calienta`) mientras se mira el menú. Con «reducir movimiento» se usa el fundido.
 - **Segunda capa** (`Core.capa`, `camC`): una escena que se pinta encima, en píxeles de css con el centro en (0, 0). Ahí van el botón, el precinto y los títulos de serie. El botón en 3D sigue al `.jg` de la página, que es el que se toca.
 - **El botón** son dos piezas, marco y cuerpo; el cuerpo se hunde con un muelle. Cada juego tiene el suyo (chapa roja, óvalo negro y oro, ficha de marfil, neón) y si no, el de la casa.
-- **Los cuatro títulos:** *Al filo*, seis tacos de letras; la O se asoma al borde y los juguetes los tiran; los precios del tablero son láminas que se dan la vuelta. *La gota*, letras de cristal colgadas y llenas de champán, con su líquido que se bambolea; una gota va llenando la torre y al jugar cae la grande. *Dominó*, DO / MI / NÓ en fichas de pie que caen en cadena; el circuito sale de la mesa. *Pararrayos*, un neón en la azotea al que le caen rayos; el último lo tira.
+- **Los títulos:** *Al filo*, seis tacos de letras; la O se asoma al borde y los juguetes los tiran; los precios del tablero son láminas que se dan la vuelta. *La gota*, letras de cristal colgadas y llenas de champán, con su líquido que se bambolea; una gota va llenando la torre y al jugar cae la grande. *Dominó*, DO / MI / NÓ en fichas de pie que caen en cadena; el circuito sale de la mesa. *Pararrayos*, un neón en la azotea al que le caen rayos; el último lo tira.
 - **Movimientos calculados** con MuJoCo en `tools/modelos/portada_mov.py`; `Core.mov` los lee y dice cuándo ha habido un golpe, para el sonido y la vibración.
+  *Sin dueño*, escrito en un panel de palas de aeropuerto; las letras pasan hasta dar con la suya y al jugar el mismo panel pasa a dar el precio.
 - **Arruinado:** la escena se apaga y el banco la precinta con una tira de papel. El botón lleva a practicar.
 - **Música:** `snd/p_ID.mp3`, bucles sacados con `tools/bucle.py`. Se traen cuando hacen falta (`Core.pide`), suenan en la portada y bajan al jugar.
 - **Inclinar el móvil** mueve un poco la cámara y los títulos (`deviceorientation` en `core.js`); la postura de reposo se aprende sola.
@@ -135,6 +136,7 @@ La máquina: `fortuna.py prueba todo 12 620`, `fotos 16 2000`, `icono 24`, `piez
 - **Los cofres no caducan** aunque se pierda la racha, y sus monedas valen el día en que se abren. Así pueden rescatar un día de ruina. Decisión de quien programa, contada al jugador; puede cambiar.
 - **Objetos pintados con numpy** (`filo_juguetes.py`): se despliega el juguete entero en una textura, se hornea la posición de cada punto y la pintura son dibujos en 3D (manchas, ojos, letras). Es lo que da más detalle por menos peso: unos 100 KB por juguete.
 - **La caja no se vacía a medianoche** (versión 17). Antes sí, y el jugador lo vivió como un fallo: lo guardado es guardado. Al actualizar se devuelve lo que se tenía al cerrar cada día de `hist` (dinero de mesa incluido, porque lo de la caja no se apuntaba aparte); se hace una sola vez, cuando la partida no trae `sh`.
+- **Dos fotos con cosas en medio** (Sin dueño): «fondo» con las ventanas transparentes y «frente» solo con lo que va por delante (`visible_camera = False` en lo demás). Las maletas pasan entre las dos y la luz cuadra porque es la misma escena. El truco del escáner: los sólidos llevan un `discard` donde los tapa el cristal (`solido`) y los del escáner, al revés (`rayos`); nada se recorta a mano.
 - **Practicar no cuenta** ni para el dinero ni para la racha.
 - **La mesa se queda entre el 4 % y el 8 %** y no se dice en ningún sitio.
 - **Pararrayos y Dominó se conservan** aunque el primero tenga pegas: salen en la pestaña Juegos.
@@ -160,6 +162,8 @@ La máquina: `fortuna.py prueba todo 12 620`, `fotos 16 2000`, `icono 24`, `piez
 - Las caras grandes con pocos vértices salen con picos oscuros al hornear la oclusión: `pieza(…, limpio=('marfil',))` se la quita a esos materiales.
 - Blender no mide las letras en emes: `glifo()` lo corrige con el ancho de la propia tipografía.
 - Dos materiales con `onBeforeCompile` igual escrito comparten programa aunque lleven datos distintos: darles `customProgramCacheKey`.
+- Hornear `DIFFUSE` de un material metálico sale negro: poner `Metallic` a 0 antes (`hornea` de `maletas.py`).
+- Un juego que mueva la cámara a un lado tiene que volver a llamar a `cam.setViewOffset` en su `tick` (`pan` en `maletas.js`); `core.js` solo lleva la altura.
 - Una malla con `vertexColors` y sin el atributo `color` sale negra.
 - **Nitidez** (`nitidez` en `core.js`): siempre se empieza con todos los puntos de la pantalla. Antes había un tope de 1,75 por punto y además bajaba con cualquier parón: por eso se veía pixelado. Ahora solo baja si el fotograma de en medio va lento un buen rato, nunca por una carga; si al llegar al mínimo no va más rápido (ahorro de batería, procesador), devuelve la nitidez, y si luego sobra tiempo prueba a subir. Cada escena guarda la suya en `nit`; `prisa` dice cuántas tandas lentas de 40 fotogramas aguanta. En la nota de cada día llega `px`: sirve para saber a qué resolución juega de verdad.
 
@@ -174,6 +178,7 @@ La máquina: `fortuna.py prueba todo 12 620`, `fotos 16 2000`, `icono 24`, `piez
 - `node tools/pruebas/cuentas_gota.js` como modelo de simulación de pagos.
 - `node tools/pruebas/cuentas_filo.js 20000`: lo calculado y lo que sale, apuesta por apuesta, en cada parada de Al filo.
 - `MENU=1 python3 tools/prueba.py /tmp filo "exec(open('tools/pruebas/caja.py').read())"` repasa la caja: guardar, medianoche, reabrir, actualizar y ruina (un minuto).
+- `node tools/pruebas/cuentas_maletas.js 200000`: lo que devuelve Sin dueño según cómo se puje, también con fichas enteras pequeñas.
 - `python3 tools/paquete.py /tmp` prueba el paquete final con la partida de alguien que actualiza.
 - `MENU=1 python3 tools/prueba.py /tmp filo "exec(open('tools/pruebas/portada.py').read())"` repasa la portada de un juego: entrar por la ventana, tocar, jugar, volver, salir a mitad y arruinado (dos minutos).
 - Mirar siempre 411×860, 360×640 y 1280×760.
@@ -206,7 +211,11 @@ La máquina: `fortuna.py prueba todo 12 620`, `fotos 16 2000`, `icono 24`, `piez
 
 - **1 ene 2027, versión 17.** La caja se conserva de un día para otro y se devuelve lo perdido.
 
+- **1 ene, versión 18.** Sin dueño, el juego del 2 de enero.
+
 ## Pendiente y sin comprobar
+
+- **Sin dueño** en un móvil de verdad: fluidez con el escáner (muchas capas transparentes), volumen del murmullo de la sala y de las palas, y si el ritmo de la subasta cansa.
 
 - **Portadas en un móvil de verdad:** fluidez (sobre todo al cruzar la ventana, que copia la pantalla entera), volumen de las cuatro músicas, y si inclinar el móvil se nota y no molesta.
 

@@ -145,6 +145,16 @@ def pararrayos():
     neon_z = tube('rayo', [(x * .95 + .02, 3.32 + (y - 1.72) * .66, .1) for x, y in z[:-1]], .085, M('rayo'), 8, cyc=True)
     a = join('neon', neon); frente(a); pieza(OUT + 'port_pararrayos_neon.pza', a, dist=.2); b = join('caja', caja); frente(b); pieza(OUT + 'port_pararrayos_caja.pza', b, dist=.5, dec=.7); frente(neon_z); pieza(OUT + 'port_pararrayos_rayo.pza', neon_z, dist=.2)
     reset(); boton('pararrayos', redondo, 3.9, 1.42, .24, 'tilt-neon', 'JUGAR', 'hueco', 'neonA', None, filo='neon', aro='acero', alto=.56, esp=1.1)
+# ---------------------------------------------------------------- Sin dueño: el botón es un panel de palas con sus cinco letras
+def maletas():
+    reset(); W, H = 3.86, 1.16; o = [anillos('cuerpo', redondo, W, H, .2, [(.0, -.16), (0, .0), (.02, .05), (.06, .085), (.1, .1), (.13, .1), (.15, .06)], M('hueco'))]
+    for i, ch in enumerate('JUGAR'):
+        x = (i - 2) * .705
+        for s in (-1, 1): q = anillos('pala', redondo, .66, .405, .05, [(0, .06), (0, .13), (.012, .142), (.03, .145)], M('negro')); q.data.transform(Matrix.Translation((x, s * .212, 0))); o.append(q)
+        q = rotulo(ch, 'limelight', .56, .56, .15, .03, M('dorado'), .006); q.data.transform(Matrix.Translation((x, 0, 0))); c = box('corte', 2, .02, .5, M('hueco'), 0, loc=(x, 0, .15)); mod(q, 'BOOLEAN', operation='DIFFERENCE', object=c, solver='EXACT'); apply(q); bpy.data.objects.remove(c); o.append(q)
+        for s in (-1, 1): o.append(at(lathe('eje', [(0, -.02), (.03, -.02), (.03, .02), (0, .02)], M('oro'), 12), (x + s * .335, 0, .13), (0, pi / 2, 0)))
+    sale('port_maletas_boton', o)
+    reset(); w, h, r = W + .36, H + .36, .36; sale('port_maletas_marco', [anillos('aro', redondo, w, h, r, [(.03, -.2), (0, -.12), (0, 0), (.025, .06), (.07, .1), (.12, .105), (.165, .07), (.2, .02), (.24, -.2)], M('laton'), False), anillos('fondo', redondo, w - .16, h - .16, r - .06, [(0, -.2), (.1, -.19)], M('hueco'))] + [at(lathe('remache', [(0, .05), (.03, .042), (.042, .015), (.046, -.02)], M('plata'), 16), (x, y, .085)) for x in (-w / 2 + .17, w / 2 - .17) for y in (-h / 2 + .17, h / 2 - .17)])
 # ---------------------------------------------------------------- título de serie, para un juego que aún no tiene el suyo
 def marco(ID, titulo, tipo='ultra', cara='crema', canto='oro', boton_='', cuerpo='rojo', letras='crema'):
     """letras con relieve que cuelgan de cadenas (Portada.colgado). titulo lleva los renglones separados por |. Con boton_='si' hace también un botón con esa letra y esos colores"""
