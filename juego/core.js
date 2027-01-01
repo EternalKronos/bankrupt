@@ -68,7 +68,7 @@ const Core = (() => {
      si con el mínimo no va más rápido, es que no era por eso y se devuelven todos; y si luego sobra tiempo se prueba a subir */
   const V = { l: [], mal: 0, bien: 0, arriba: 0, sube: false, quieto: false, espera: 0 }, nitidez = ms => {
     if (ms > 240 || (V.espera -= ms) > 0) return; V.l.push(ms); if (V.l.length < 40) return; const m = V.l.sort((a, b) => a - b)[20]; V.l = []; const pon = q => { S.q = S.game.nit = Math.max(.58, Math.min(1, q)); V.espera = 400; V.mal = V.bien = 0; measure(); };
-    if (V.quieto) return; if (m > 25) { V.bien = 0; if (V.sube) { V.quieto = true; return pon(S.q * .84); } if (!V.arriba && ++V.mal < (S.game.prisa || 3)) return; V.arriba ||= m; if (S.q > .581) return pon(S.q * .82); V.quieto = true; if (m > V.arriba * .9) pon(1); }
+    if (V.quieto) return; if (m > 25) { V.bien = 0; if (V.sube) { V.quieto = true; return pon(S.q * .84); } if (!V.arriba && ++V.mal < (S.game.prisa || 3)) return; V.arriba = V.arriba || m; if (S.q > .581) return pon(S.q * .82); V.quieto = true; if (m > V.arriba * .9) pon(1); }
     else { V.mal = 0; V.arriba = 0; if (V.sube && ++V.bien > 6) V.sube = false; else if (S.q < 1 && m < 18.5 && ++V.bien > 14) { pon(S.q / .84); V.sube = true; } }
   };
   let last = performance.now(), time = 0, first = true;

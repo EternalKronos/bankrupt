@@ -1,5 +1,5 @@
 """La portada de cada juego: el título hecho con cosas de la escena y el botón de jugar.  python3 portada.py filo|gota|domino|pararrayos|marco [ver]
-Todo sale mirando a -Y (la cámara) y en tamaño 1: la escala y el sitio los pone el juego. Un juego nuevo: añade aquí su función o usa `marco` con sus letras (python3 portada.py marco ID "Título" color).
+Todo sale mirando a -Y (la cámara) y en tamaño 1: la escala y el sitio los pone el juego. Un juego nuevo: añade aquí su función o usa `marco` con sus letras (python3 portada.py marco ID "LA|GOTA").
 Las tipografías (OFL) están en tools/lib/letras; al juego solo va la forma de cada letra."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bl import *
@@ -145,5 +145,17 @@ def pararrayos():
     neon_z = tube('rayo', [(x * .95 + .02, 3.32 + (y - 1.72) * .66, .1) for x, y in z[:-1]], .085, M('rayo'), 8, cyc=True)
     a = join('neon', neon); frente(a); pieza(OUT + 'port_pararrayos_neon.pza', a, dist=.2); b = join('caja', caja); frente(b); pieza(OUT + 'port_pararrayos_caja.pza', b, dist=.5, dec=.7); frente(neon_z); pieza(OUT + 'port_pararrayos_rayo.pza', neon_z, dist=.2)
     reset(); boton('pararrayos', redondo, 3.9, 1.42, .24, 'tilt-neon', 'JUGAR', 'hueco', 'neonA', None, filo='neon', aro='acero', alto=.56, esp=1.1)
+# ---------------------------------------------------------------- título de serie, para un juego que aún no tiene el suyo
+def marco(ID, titulo, tipo='ultra', cara='crema', canto='oro', boton_='', cuerpo='rojo', letras='crema'):
+    """letras con relieve que cuelgan de cadenas (Portada.colgado). titulo lleva los renglones separados por |. Con boton_='si' hace también un botón con esa letra y esos colores"""
+    reset(); o = []; n = 0; y = 0.; filas = titulo.split('|')
+    for f in filas:
+        l = reparto(tipo, f, .03); an = l[-1][0] + l[-1][3] / 2 - l[0][0] + l[0][3] / 2; k = 1 / an if len(f) > 3 else min(1 / an, .34); alto = max(q[2] for q in l) * k; y -= alto + (.05 if n else 0)
+        for ch, (x, *_) in zip(f, l):
+            for m, g, z, d in ((canto, .030, 0, .17), (cara, -.004, .075, .05)): q = glifo(ch, tipo, d, M(f'{m}{n}'), .014, g, z, 5, 2); q.data.transform(Matrix.Translation((x * k, y, 0)) @ Matrix.Diagonal((k, k, k, 1))); o.append(q)
+            n += 1
+        y += min(0, min(q[1] for q in l) * k)
+    a = join('titulo', o); frente(a); pieza(OUT + f'port_{ID}_titulo.pza', a, dist=.06, limpio=())
+    if boton_: reset(); boton(ID, redondo, 3.9, 1.46, .4, tipo, 'JUGAR', cuerpo, letras, 'sombra' if cuerpo == 'rojo' else None, alto=.5)
 if __name__ == '__main__':
     globals()[sys.argv[1]](*sys.argv[2:])

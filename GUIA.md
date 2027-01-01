@@ -23,8 +23,9 @@ Cada día a las 00:00 (hora de Madrid) BankRupt estrena un juego. Quien lea esto
 4. **Reglas primero**, puras y sin pantalla, en `juego/rules/ID.js` o dentro del propio juego si son cortas, y una simulación en Node con cientos de miles de jugadas. La mesa se queda entre el 4 % y el 8 % en cualquier forma de jugar; comprobar también que ninguna opción concreta devuelve más de lo que se apuesta (es fácil colar una) y que hay premios grandes poco probables.
 5. **Modelos** en `tools/modelos/ID.py` con `bl.py` (ver «Modelos»). Ver cada render antes de seguir.
 6. **Código** en `juego/ID.js` (ver «Un juego por dentro»).
-7. **Probar** con `tools/prueba.py` en 390×760 y 1280×760: la página del juego, cómo queda su cartel en el rodillo grande del menú (`MENU=1`; el nombre tapa la mitad de abajo), apostar, ganar, perder, arruinarse, la partida guiada entera y volver atrás a mitad. Mirar las fotos con ojo crítico y corregir lo que chirríe. Repetir hasta que esté al nivel de La gota.
-8. **Cartel**: `python3 tools/cartel.py ID`. En la ventana del menú solo cabe una franja y el nombre tapa su mitad de abajo: `alto` en su ficha de `juego/dias.js` (0 arriba, 1 abajo) elige la franja en la que se ve lo bueno.
+7. **La portada** (ver «La portada»): el título hecho con cosas del juego, su botón y su música. Es lo primero que ve el jugador y cuenta tanto como la mesa.
+8. **Probar** con `tools/prueba.py` en 411×860 (`DPR=2.6`), 360×640 y 1280×760: la portada, la ventana del menú (`MENU=1`), apostar, ganar, perder, arruinarse, la partida guiada entera y volver atrás a mitad. `MENU=1 python3 tools/prueba.py /tmp ID "exec(open('tools/pruebas/portada.py').read())"` repasa las idas y vueltas de la portada. Mirar las fotos con ojo crítico y corregir lo que chirríe. Repetir hasta que esté al nivel de La gota.
+   **Cartel**: `python3 tools/cartel.py ID .08` cuando la portada esté acabada. Es un trozo de la portada, desde esa altura, y en la ventana del menú se ve la franja del título: `alto` (centro del título, de 0 a 1) y `corte` (ese .08) van en su ficha de `juego/dias.js`.
 9. **Apuntarlo** en `juego/dias.js` (fecha y ficha) y en JUEGOS.md. Subir `v` en `juego/version.js` con una nota que no destripe el juego, y pasar la versión anterior a la cabeza de `antes` (así quien se la salta ve sus novedades).
 10. **Publicar**: `python3 tools/construir.py parche`, `git add -A`, commit y `git push` a `main`. Antes del commit, `python3 tools/paquete.py /tmp` (tiene que acabar en «Paquete correcto»); después del push, `python3 tools/verifica.py`, que espera a GitHub y comprueba archivo por archivo.
 
@@ -34,7 +35,7 @@ Si no da tiempo a algo tan bueno como debería, se recorta la idea, no el acabad
 
 `juego/ID.js` hace `Core.games.push({...})` y se carga solo cuando hace falta. Copiar la estructura de `gota.js` (el mejor ejemplo).
 
-- `id`, `load()` (asíncrono: fotos, modelos, geometría), `enter()`, `leave()` (apagar sonidos y dejar `cam.fov = 30`, `S.ey = 0`), `hub()` (volver a la portada: el juego se mueve solo de fondo con una `demo()`), `size()`, `tick(dt, t)`, `down/move/up(e)`.
+- `id`, `load()` (asíncrono: fotos, modelos, geometría), `enter()`, `leave()` (apagar sonidos y dejar `cam.fov = 30`, `S.ey = 0`), `hub()` (volver a la portada), `port` (la portada), `size()`, `tick(dt, t)`, `down/move/up(e)`.
 - `dock(api)` se llama al sentarse a la mesa y después de cada jugada: pinta los mandos. `playing` es verdadero mientras hay una jugada en marcha.
 - `api`: `cash()`, `take(n, true)` para cobrar la apuesta (el segundo valor, si es una ampliación de la misma jugada), `done(ganado, apostado)` al terminar **siempre una vez**, `stake(alCambiar)` barra de apuesta, `amount()`, `toast(texto)`.
 - Todo lo asíncrono comprueba un número de turno (`tok`) por si el jugador se ha ido.
@@ -43,7 +44,24 @@ Si no da tiempo a algo tan bueno como debería, se recorta la idea, no el acabad
 - Sonido: `play(nombre, volumen, tono, retraso)`, `loop(nombre, volumen, tono, filtro)`, `tone(hercios, …)`. Un sonido nuevo va a `juego/snd` y su nombre a la lista `files` de `core.js`. Hay búsqueda en Epidemic Sound si la sesión tiene ese conector (`tools/sonido.py`); si no, usar los que hay.
 - `Core.vib(0|1|2)` da un toque en la mano. `calm` es verdadero si el jugador prefiere poco movimiento.
 - three.js es la r128: los colores pasan por `lin()`, no hay `transmission`, y `InstancedMesh` reserva los colores según `count` (llamar a `setColorAt` antes de poner `count = 0`).
-- Tiene que ir en WebView antiguos: nada de `??=`, `replaceAll`, `.at()`, `aspect-ratio` imprescindible ni descargas de internet.
+- Tiene que ir en WebView antiguos: nada de `??=`, `||=`, `replaceAll` (`construir.py` se niega a publicar si los ve), `.at()`, `aspect-ratio` imprescindible ni descargas de internet.
+
+## La portada
+
+Al tocar la ventana de la tragaperras se entra por ella al juego: **solo el juego, su título y un botón abajo**. Ni fecha, ni dinero, ni subtítulos, ni explicaciones: lo pidió así, y quiere que parezca la pantalla de título de un juego de verdad, no una diapositiva. Lo que hace buena una portada aquí:
+
+- **El título son cosas del propio juego**, en 3D, dentro de la escena y con su sombra: tacos de letras al borde de la mesa, letras de cristal llenas de champán, fichas de dominó gigantes, un neón en una azotea. Nunca un texto puesto encima. Legible a la primera y grande: dos o tres renglones, casi todo el ancho del móvil.
+- **Está viva**: algo se mueve siempre, de vez en cuando pasa algo, y si tocas una letra responde con movimiento, sonido y vibración.
+- **Al pulsar Jugar, el título se va haciendo lo que hace el juego** (los juguetes tiran los tacos por el borde, cae la gota, las fichas caen en cadena, le cae un rayo) y la cámara llega a la mesa sin corte. Entre uno y dos segundos. Nada se mueve antes de que algo lo toque: si hay golpes, calcularlos con MuJoCo en `tools/modelos/portada_mov.py` y leerlos con `Core.mov`.
+- **Nada aparece porque sí**: los precios se dan la vuelta, el circuito sale de la mesa, las letras suben por sus cadenas.
+
+Cómo se hace:
+
+- `g.port = { load(), entra(vuelve, ya), async sale(), quita(), toca(e), tick(dt, t), modo }` dentro de `ID.js`; copiar la de `gota.js` o la de `filo.js`. `modo` es `'fuera' | 'entra' | 'quieto' | 'sale'`. `ya` quiere decir que se llega por la ventana y el título ya se veía: se queda puesto y solo saluda (`hola`). `sale()` acaba cuando ya puede salir la mesa; el resto de su animación sigue sola. `g.tick` llama a `port.tick`. Lo demás (botón, música, orden, precinto de arruinado) lo lleva `juego/portada.js`.
+- La cámara de la portada es la misma de la mesa con otro encuadre: se mezcla con `S.hub` (1 portada, 0 mesa) en `tick`. La escena tiene que llenar la pantalla entera, sin franjas vacías.
+- Letras y botón: `tools/modelos/portada.py`. `glifo()` y `rotulo()` hacen letras con cualquier tipografía de `tools/lib/letras`; `boton(ID, forma, …)` saca `port_ID_boton.pza` (lo que se hunde) y `port_ID_marco.pza`. Los nombres de material del botón son los de `COL` en `portada.js`. Sin botón propio sale el de la casa.
+- Si no da tiempo a una propia: `python3 tools/modelos/portada.py marco ID "LA|MAREA" ultra crema oro si verde` y `g.port = Portada.colgado('ID')`: letras en relieve que cuelgan de cadenas. Es un apaño digno, no la meta.
+- **Música**: cada juego tiene la suya, distinta, acorde con el sitio y sin letra. Buscarla en Epidemic Sound (`SearchRecordings`, `vocalTypes: NO_VOCALS`), bajar su `lqmp3Url` y sacar un bucle de 30 a 50 segundos con `python3 tools/bucle.py cancion.mp3 juego/snd/p_ID.mp3 40 0 0 BPM`; lo que imprime como «bucle» va en `bucle` de su ficha. Suena en la portada y baja sola al jugar. Si la sesión no tiene el conector, se deja sin `bucle` y no suena nada.
 
 ## Modelos
 

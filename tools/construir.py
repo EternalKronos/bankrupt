@@ -28,9 +28,13 @@ def web():
 def canal(): 
     p = J("canal", "canal.json"); return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
 def guarda(c): json.dump(c, open(J("canal", "canal.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+def viejos():
+    """los WebView de hace unos años no entienden esto y el juego no abriría"""
+    m = [f"{f}: {x}" for f in sorted(os.listdir(J("juego"))) if f.endswith(".js") for x in re.findall(r"\?\?=|\|\|=|&&=|\.replaceAll\(|structuredClone|\.at\(-\d", open(J("juego", f), encoding="utf-8").read())]
+    if m: sys.exit("Esto no funciona en WebView viejos: " + ", ".join(m))
 def parche():
     """los archivos van a canal/f/ con su sha256 por nombre; la app solo baja los que no tiene"""
-    v, c = version(), canal(); viejo = c.get("piezas", {}).get("v", 0)
+    viejos(); v, c = version(), canal(); viejo = c.get("piezas", {}).get("v", 0)
     if v <= viejo: sys.exit(f"El canal ya va por la {viejo}: sube el número en juego/version.js")
     o = web(); F = J("canal", "f"); os.makedirs(F, exist_ok=True); l = json.load(open(os.path.join(o, "lista.json"))); n = J("canal", f"v{v}.json"); shutil.copy(os.path.join(o, "lista.json"), n); nuevos = 0
     for p, (h, t) in l["f"].items():

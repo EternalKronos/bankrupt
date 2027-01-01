@@ -25,7 +25,7 @@
   const secs = () => { const n = now(), e = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1); return Math.max(0, Math.floor((e - n) / 1e3)); }, left = (s = secs()) => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h}\u00a0h\u00a0${String(m).padStart(2, '0')}` : `${m}:${String(s % 60).padStart(2, '0')}`; };
   const clock = () => { const s = secs(); $('clock').innerHTML = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle class="a" cx="12" cy="12" r="9.5" pathLength="100" stroke-dasharray="${(s / 864).toFixed(1)} 100"/></svg>${left(s)}`; $('clock').ariaLabel = `Quedan ${left(s)} para medianoche`; };
   /* la llama de la barra y la de la portada */
-  const rv = () => F.ver(S.r, S.day), dd = n => `${fmt(n)} ${n == 1 ? 'día' : 'días'}`, mecha = (c = '') => { const q = rv(); return UI.fuego(Math.max(1, q.n), q.hay == 'hoy' ? c : 'gris'); };
+  const rv = () => F.ver(S.r, S.day), dd = n => `${fmt(n)} ${n == 1 ? 'día' : 'días'}`;
   /* lo que enseña cada rodillo del menú; al tocarlo, su acción */
   const enMenu = () => { const g = today(), q = rv(), l = salidos().slice(-3), fu = UI.llama(q.hay == 'hoy' ? F.tono(Math.max(1, q.n)).i : 9).slice(4, -1).replace(/["']/g, ''); return [
     { t: g.name, imgs: [`img/${g.id}_cartel.webp`], alto: g.alto, corte: g.corte, va: () => go('hoy'), di: `Juego de hoy: ${g.name}` },
@@ -72,7 +72,7 @@
     },
     /* solo el juego y el botón: todo lo demás lo cuenta la escena (portada.js) */
     hoy() {
-      const g = today(), p = el(`<div class="pt ${S.bust ? 'ru' : ''}"></div>`), b = el(`<button type="button" class="jg" aria-label="${S.bust ? 'Practicar' : 'Jugar'} a ${g.name}"><b>${g.name}</b><span>Jugar</span></button>`); let ido = false; b.onpointerdown = () => { wake(); Portada.baja(true); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => Portada.baja(false);
+      const g = today(), p = el(`<div class="pt ${S.bust ? 'ru' : ''}" data-n="${g.name}"></div>`), b = el(`<button type="button" class="jg" aria-label="${S.bust ? 'Practicar' : 'Jugar'} a ${g.name}"><b>${g.name}</b><span>Jugar</span></button>`); let ido = false; b.onpointerdown = () => { wake(); Portada.baja(true); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => Portada.baja(false);
       b.onclick = async () => { wake(); if (ido || !p.classList.contains('ya')) return; ido = true; p.classList.add('ido'); await Portada.sale(); if (view == 'hoy' && p.isConnected) enter(g, S.bust); }; p.append(b);
       if (S.played || S.q) { const n = btn(`<svg viewBox="0 0 24 24" width="22" height="22" fill="${S.q ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.9l-5.3 2.9 1.1-5.9L3.500 9.800l5.900-.8z"/></svg>`, () => { wake(); play('toque', .6); nota(S.day); }, 'ic nt'); n.ariaLabel = S.q ? `Tu nota: ${S.q}` : 'Poner nota al juego'; p.append(n); } return p;
     },
