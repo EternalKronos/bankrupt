@@ -12,6 +12,9 @@ Cada día a las 00:00 (hora de Madrid) BankRupt estrena un juego. Quien lea esto
 - **Formas reales y detalle.** Cada cosa con su forma de verdad (bisagras, tornillos, costuras, juntas, molduras), no cubos y cilindros. Que uno se quede mirando y descubra cosas: un reloj que da la hora de verdad, vapor en el café, un gato en el tejado. Sin que agobie: el sitio donde se juega tiene que leerse a la primera en un móvil.
 - **Nocturno, luminoso, casino, interactivo**, con animaciones trabajadas y sonido.
 - **Que se entienda lo que pasa.** El momento en que se decide el dinero no puede ir deprisa: cada golpe por separado, con su pausa, señalando dónde ha caído y dejando marca.
+- **Fácil de pillar.** Original, sí, pero que en la primera jugada se entienda qué se apuesta, qué se puede ganar y qué ha pasado. Estrategia no es complicación: si hace falta explicar mucho, sobra algo.
+- **Ganancias jugosas.** Premios grandes, a la vista y alcanzables para quien arriesga; una tarde de juego tiene que poder multiplicar lo que se trae. La ventaja de la mesa no cambia: se consigue con más riesgo y premios más repartidos hacia arriba, no regalando.
+- **Pocas cifras en pantalla.** El resguardo blanco (`info`, `.ticket`) se lee mal: lo justo, y mejor con dibujo y movimiento que con una lista de números.
 - **Textos naturales y cortos**, en español de España, sin chistes forzados, sin explicar de más, sin porcentajes de devolución. Nada que suene a anuncio.
 - **Se aprende jugando**: partida guiada (`g.guia`), jamás tarjetas de instrucciones.
 

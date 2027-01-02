@@ -215,6 +215,9 @@ La máquina: `fortuna.py prueba todo 12 620`, `fotos 16 2000`, `icono 24`, `piez
 
 ## Pendiente y sin comprobar
 
+- **Resguardo blanco de abajo** (`info()`, `.ticket`), en todos los juegos: rehacerlo más visual y dinámico, con menos cifras (nota del 2 ene).
+- **Sin dueño:** aprendizaje más claro y premios más altos (nota del 2 ene). No tocarlo hasta que pase el 2 de enero.
+
 - **Sin dueño** en un móvil de verdad: fluidez con el escáner (muchas capas transparentes), volumen del murmullo de la sala y de las palas, y si el ritmo de la subasta cansa.
 
 - **Portadas en un móvil de verdad:** fluidez (sobre todo al cruzar la ventana, que copia la pantalla entera), volumen de las cuatro músicas, y si inclinar el móvil se nota y no molesta.
