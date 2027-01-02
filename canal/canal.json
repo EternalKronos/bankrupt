@@ -6,9 +6,9 @@
   "minApp": 1
  },
  "piezas": {
-  "v": 19,
-  "url": "v19.json",
-  "sha256": "22ec42b9738823de8c12818c31da077423de0d60b183bd8d91cdda5899a9a13b",
+  "v": 20,
+  "url": "v20.json",
+  "sha256": "7abda08fb16a3a4b6bfae8ead1c951d53c9705eee0d206c7652918018e3f888c",
   "minApp": 2
  },
  "app": {

@@ -1,6 +1,6 @@
 # BankRupt por dentro
 
-Lo que hace falta saber para seguir trabajando desde cualquier sesión. Última puesta al día: 1 de enero de 2027, versión 18.
+Lo que hace falta saber para seguir trabajando desde cualquier sesión. Última puesta al día: 2 de enero de 2027, versión 20.
 
 ## Qué es
 
@@ -42,9 +42,9 @@ Cada día a las 00:00 (hora de Madrid) sale un juego de apuestas distinto. Se em
 | `juego/core.js` | Lo común: imagen, cámara, tiempo, sonido, chispas, botones, `escenario`, `pieza`, `entorno` |
 | `juego/ui.js` | Dibujos de la interfaz: billete, fichas, carteles, gráfico, llama de dibujo animado |
 | `juego/main.js` | Pestañas (`pages`), partida guardada (`S`), entrar y salir, notas, guía, novedades, puente con la app |
-| `juego/rules.js` | Cuentas puras sin pantalla: `D` Dominó, `P` Pararrayos, `G` La gota, `A` Al filo, `U` Sin dueño, `F` racha, `O` sobre |
+| `juego/rules.js` | Cuentas puras sin pantalla: `D` Dominó, `P` Pararrayos, `G` La gota, `A` Al filo, `U` Sin dueño, `C` Cucú, `F` racha, `O` sobre |
 | `juego/portada.js` | La portada de los juegos: botón en 3D, música, orden de entrada y salida, precinto de arruinado y título de serie |
-| `juego/domino.js`, `pararrayos.js`, `gota.js`, `filo.js`, `maletas.js` | Los juegos. `gota.js` es el mejor ejemplo; `filo.js`, el de personajes que se mueven |
+| `juego/domino.js`, `pararrayos.js`, `gota.js`, `filo.js`, `maletas.js`, `cucu.js` | Los juegos. `gota.js` es el mejor ejemplo; `filo.js`, el de personajes que se mueven |
 | `juego/entrada.js` | La entrada por el casino y el menú de la tragaperras |
 | `juego/boveda.js`, `racha.js`, `sobre.js` | La caja fuerte, el templo del fuego y la estafeta del sobre: escenas con la misma forma que un juego |
 | `juego/img`, `juego/snd` | Escenarios renderizados, modelos `.pza`, sonidos |
@@ -117,6 +117,7 @@ La máquina: `fortuna.py prueba todo 12 620`, `fotos 16 2000`, `icono 24`, `piez
 - **Los títulos:** *Al filo*, seis tacos de letras; la O se asoma al borde y los juguetes los tiran; los precios del tablero son láminas que se dan la vuelta. *La gota*, letras de cristal colgadas y llenas de champán, con su líquido que se bambolea; una gota va llenando la torre y al jugar cae la grande. *Dominó*, DO / MI / NÓ en fichas de pie que caen en cadena; el circuito sale de la mesa. *Pararrayos*, un neón en la azotea al que le caen rayos; el último lo tira.
 - **Movimientos calculados** con MuJoCo en `tools/modelos/portada_mov.py`; `Core.mov` los lee y dice cuándo ha habido un golpe, para el sonido y la vibración.
   *Sin dueño*, escrito en un panel de palas de aeropuerto; las letras pasan hasta dar con la suya y al jugar el mismo panel pasa a dar el precio.
+  *Cucú*, cuatro letras talladas que salen de las puertas en sus brazos; al jugar se meten y las puertas se cierran.
 - **Arruinado:** la escena se apaga y el banco la precinta con una tira de papel. El botón lleva a practicar.
 - **Música:** `snd/p_ID.mp3`, bucles sacados con `tools/bucle.py`. Se traen cuando hacen falta (`Core.pide`), suenan en la portada y bajan al jugar.
 - **Inclinar el móvil** mueve un poco la cámara y los títulos (`deviceorientation` en `core.js`); la postura de reposo se aprende sola.
@@ -137,6 +138,8 @@ La máquina: `fortuna.py prueba todo 12 620`, `fotos 16 2000`, `icono 24`, `piez
 - **Objetos pintados con numpy** (`filo_juguetes.py`): se despliega el juguete entero en una textura, se hornea la posición de cada punto y la pintura son dibujos en 3D (manchas, ojos, letras). Es lo que da más detalle por menos peso: unos 100 KB por juguete.
 - **La caja no se vacía a medianoche** (versión 17). Antes sí, y el jugador lo vivió como un fallo: lo guardado es guardado. Al actualizar se devuelve lo que se tenía al cerrar cada día de `hist` (dinero de mesa incluido, porque lo de la caja no se apuntaba aparte); se hace una sola vez, cuando la partida no trae `sh`.
 - **Dos fotos con cosas en medio** (Sin dueño): «fondo» con las ventanas transparentes y «frente» solo con lo que va por delante (`visible_camera = False` en lo demás). Las maletas pasan entre las dos y la luz cuadra porque es la misma escena. El truco del escáner: los sólidos llevan un `discard` donde los tapa el cristal (`solido`) y los del escáner, al revés (`rayos`); nada se recorta a mano.
+- **Una luz por puerta con solo dos fotos** (Cucú): «luz» es un render con las cinco puertas encendidas y todo lo demás apagado; el sombreador reparte cada punto entre la puerta más cercana y suma cada una con su fuerza (`w[5]`). La fachada es geometría con los huecos abiertos de verdad, así que lo que sale de dentro queda tapado por el marco sin recortar nada.
+- **Figuras por fórmula** (`cucu_figuras.py`): cada animal es una suma de elipsoides y husos fundidos, pasada a malla con marching cubes y pintada sabiendo a qué parte pertenece cada punto. Un minuto las siete, unos 170 KB cada una. Es la manera más rápida que hay aquí de tener personajes redondos y bien pintados.
 - **Practicar no cuenta** ni para el dinero ni para la racha.
 - **La mesa se queda entre el 4 % y el 8 %** y no se dice en ningún sitio.
 - **Pararrayos y Dominó se conservan** aunque el primero tenga pegas: salen en la pestaña Juegos.
@@ -169,8 +172,13 @@ La máquina: `fortuna.py prueba todo 12 620`, `fotos 16 2000`, `icono 24`, `piez
 
 - `#top` va por encima de `#page` y ocupa todo el ancho: un botón de la página puesto arriba no recibe toques si la barra no los deja pasar. Probar con toques de verdad (`p.mouse.click`), no con `.click()`, que se salta lo que haya encima.
 
+- `c.offset` negativo en una letra de Blender deja picos en las esquinas: `metida()` de `cucu.py` la encoge con shapely.
+- Con un título de dos renglones altos la ventana del menú solo enseña uno: `alto` va al centro de ese renglón, no al de los dos.
+- Si los mandos cambian de alto a mitad de la jugada, la escena da un salto: en `cucu.js` el encuadre usa el alto máximo visto (`bajo`).
+
 ## Probar
 
+- `DPR=1 A='[6,2,1,2,0]' B='[2,2,2,2,2]' python3 tools/prueba.py /tmp cucu "exec(open('tools/pruebas/cucu.py').read())" 411 860`: una jugada de Cucú segundo a segundo, con las figuras que se le digan. `node tools/pruebas/cuentas_cucu.js`: lo que devuelve según cómo se juegue (unos minutos).
 - `python3 tools/prueba.py /tmp maletas "exec(open('tools/pruebas/nota.py').read())" 360 780` repasa la estrella y la nota (un minuto).
 - `python3 tools/prueba.py /tmp JUEGO "foto('a')" 390 760` abre la página de un juego (con `MENU=1` delante, el menú; con `MENU=larga` o `MENU=corta`, la entrada); dentro hay `p`, `foto`, `js`, `espera`, y `window._b` da la partida (`_b.set({...})`, `_b.skip(días)`, `_b.go('racha')`, `_b.enter(false)`). `DPR=2` para verlo nítido.
 - `pelicula('a', 2000, 150, antes="_b.V.game.toque(0,0)")` para el reloj del juego y saca una foto cada 150 ms de juego, por lento que vaya aquí. Es la manera de ver una animación de verdad.
@@ -218,9 +226,13 @@ La máquina: `fortuna.py prueba todo 12 620`, `fotos 16 2000`, `icono 24`, `piez
 
 - **2 ene, versión 19.** La estrella de la nota no respondía: la tapaba la barra de arriba (`#top`), que ahora en la portada deja pasar los toques.
 
+- **2 ene, versión 20.** Cucú, el juego del 3 de enero, hecho por la tarea automática con lo aprendido de Sin dueño.
+
 ## Pendiente y sin comprobar
 
-- **Resguardo blanco de abajo** (`info()`, `.ticket`), en todos los juegos: rehacerlo más visual y dinámico, con menos cifras (nota del 2 ene).
+- **Cucú** en un móvil de verdad: fluidez, volumen del cuco y de la cuerda, y si esperar a las puertas de una en una se hace largo (hay un botón «Deprisa» y tocar la casa también corre).
+
+- **Resguardo blanco de abajo** (`info()`, `.ticket`), en todos los juegos menos Cucú, que estrena una escalera de premios (`.kk`) de la que se puede partir: rehacerlo más visual y dinámico, con menos cifras (nota del 2 ene).
 - **Sin dueño:** aprendizaje más claro y premios más altos (nota del 2 ene). No tocarlo hasta que pase el 2 de enero.
 
 - **Sin dueño** en un móvil de verdad: fluidez con el escáner (muchas capas transparentes), volumen del murmullo de la sala y de las palas, y si el ritmo de la subasta cansa.

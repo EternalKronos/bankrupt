@@ -121,6 +121,34 @@ const Rules = (() => {
     /* un toque; cambia o y dice qué ha pasado */
     toca(o, rnd = Math.random) { if (o.a) return 'ya'; o.t++; const [s, c] = O.TOQUE[o.n], x = rnd(); if (x < s) { o.n++; return 'sube'; } if (x > 1 - c && o.t > 1) { o.a = true; Object.assign(o, O.saca(o.n, rnd)); return 'abre'; } return 'aguanta'; }
   };
-  return { D, P, G, A, U, F, O };
+  /* CUCÚ: cinco puertas y siete figuras; la última (6) es el cuco, que vale por cualquiera. Cobra el grupo de tres o más iguales que más pague.
+     q = [probabilidad de cada figura], pay[figura] = [con tres, con cuatro, con cinco], en veces lo apostado. Cada hora se reparte otra vez: cambia quién abunda y quién casi no sale.
+     Una mano es la cuenta de cada figura: [2, 0, 1, 0, 0, 1, 1]. Volver a llamar cuesta lo que se gana de media con ello y un poco más, así que da igual cuándo y a cuántas: el margen es el mismo. */
+  const C = {
+    N: 7, CUCO: .033, META: .948, MAS: 1.06, VUELTAS: 4,
+    BONITO: [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 2500],
+    /* repartos de partida: de casi iguales a muy desparejos */
+    TIPOS: [[19, 18, 17, 16, 15, 15], [24, 21, 18, 15, 12, 10], [25, 22, 20, 17, 10, 6], [26, 25, 23, 14, 8, 4], [25, 25, 19, 19, 6, 6], [24, 23, 22, 21, 7, 3]],
+    manos: [0, 1, 2, 3, 4, 5].map(k => { const o = [], r = (i, l, c) => { if (i == 6) { o.push([...c, l]); return; } for (let n = 0; n <= l; n++) r(i + 1, l - n, [...c, n]); }; r(0, k, []); return o; }),
+    prob(c, q) { let p = 1, n = 0; for (let i = 0; i < 7; i++) for (let j = 1; j <= c[i]; j++) p *= q[i] * ++n / j; return p; },
+    /* lo que cobra una mano y por qué figura: { x, f, n } */
+    cobra(c, pay) { let b = { x: 0, f: -1, n: 0 }; for (let f = 0; f < 6; f++) { const n = c[f] + c[6]; if (n >= 3 && pay[f][n - 3] > b.x) b = { x: pay[f][n - 3], f, n }; } return b; },
+    media(q, pay, g = [0, 0, 0, 0, 0, 0, 0]) { const k = 5 - g.reduce((a, b) => a + b, 0); return C.manos[k].reduce((a, c) => a + C.prob(c, q) * C.cobra(c.map((n, i) => n + g[i]), pay).x, 0); },
+    nueva(rnd = Math.random) {
+      for (;;) {
+        const t = C.TIPOS[Math.floor(rnd() * C.TIPOS.length)].map(x => x * (.88 + rnd() * .24)), s = t.reduce((a, b) => a + b, 0); for (let i = 5; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } const q = [...t.map(x => x / s * (1 - C.CUCO)), C.CUCO];
+        /* cada premio se lleva una parte de lo que se reparte, según lo difícil que sea */
+        const bruto = q.slice(0, 6).map(x => { const a = x + C.CUCO, p = [10 * a ** 3 * (1 - a) ** 2, 5 * a ** 4 * (1 - a), a ** 5]; return [.108 * (p[0] / .05) ** .33 / p[0], .034 * (p[1] / .006) ** .28 / p[1], .016 * (p[2] / .0003) ** .06 / p[2]]; });
+        for (let k = .7; k < 1.5; k += .01) { const pay = bruto.map(r => r.map(x => C.BONITO.reduce((a, b) => Math.abs(Math.log(b / (x * k))) < Math.abs(Math.log(a / (x * k))) ? b : a))), m = C.media(q, pay); if (Math.abs(m - C.META) < .006 && pay.every(r => r[0] < r[1] && r[1] < r[2])) return { q, pay }; if (m > C.META + .05) break; }
+      }
+    },
+    saca(q, rnd = Math.random) { let u = rnd(); for (let i = 0; i < 7; i++) if ((u -= q[i]) < 0) return i; return 0; },
+    cuenta: l => { const c = [0, 0, 0, 0, 0, 0, 0]; l.forEach(f => c[f]++); return c; },
+    /* volver a llamar: l son las cinco figuras y van las que se cambian. x: precio en veces lo apostado; p: probabilidad de acabar cobrando más que ahora */
+    precio(m, l, van) { const g = C.cuenta(l.filter((_, i) => !van[i])), a = C.cobra(C.cuenta(l), m.pay).x, k = van.filter(Boolean).length; let e = 0, p = 0; for (const c of C.manos[k]) { const w = C.prob(c, m.q), v = C.cobra(c.map((n, i) => n + g[i]), m.pay).x; e += w * v; if (v > a + 1e-9) p += w; } return { x: Math.max(.05, (e - a) * C.MAS), p }; },
+    /* las que mandaría volver cualquiera: todas menos las del mejor grupo y los cucos */
+    sobran(l, pay) { const c = C.cuenta(l), b = C.cobra(c, pay); let f = b.f; if (f < 0) { let m = -1; for (let i = 0; i < 6; i++) { const v = c[i] * 1000 + pay[i][2]; if (c[i] && v > m) { m = v; f = i; } } } return l.map(x => x != f && x != 6); }
+  };
+  return { D, P, G, A, U, C, F, O };
 })();
 if (typeof module != 'undefined') module.exports = Rules;
