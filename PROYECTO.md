@@ -167,8 +167,11 @@ La máquina: `fortuna.py prueba todo 12 620`, `fotos 16 2000`, `icono 24`, `piez
 - Una malla con `vertexColors` y sin el atributo `color` sale negra.
 - **Nitidez** (`nitidez` en `core.js`): siempre se empieza con todos los puntos de la pantalla. Antes había un tope de 1,75 por punto y además bajaba con cualquier parón: por eso se veía pixelado. Ahora solo baja si el fotograma de en medio va lento un buen rato, nunca por una carga; si al llegar al mínimo no va más rápido (ahorro de batería, procesador), devuelve la nitidez, y si luego sobra tiempo prueba a subir. Cada escena guarda la suya en `nit`; `prisa` dice cuántas tandas lentas de 40 fotogramas aguanta. En la nota de cada día llega `px`: sirve para saber a qué resolución juega de verdad.
 
+- `#top` va por encima de `#page` y ocupa todo el ancho: un botón de la página puesto arriba no recibe toques si la barra no los deja pasar. Probar con toques de verdad (`p.mouse.click`), no con `.click()`, que se salta lo que haya encima.
+
 ## Probar
 
+- `python3 tools/prueba.py /tmp maletas "exec(open('tools/pruebas/nota.py').read())" 360 780` repasa la estrella y la nota (un minuto).
 - `python3 tools/prueba.py /tmp JUEGO "foto('a')" 390 760` abre la página de un juego (con `MENU=1` delante, el menú; con `MENU=larga` o `MENU=corta`, la entrada); dentro hay `p`, `foto`, `js`, `espera`, y `window._b` da la partida (`_b.set({...})`, `_b.skip(días)`, `_b.go('racha')`, `_b.enter(false)`). `DPR=2` para verlo nítido.
 - `pelicula('a', 2000, 150, antes="_b.V.game.toque(0,0)")` para el reloj del juego y saca una foto cada 150 ms de juego, por lento que vaya aquí. Es la manera de ver una animación de verdad.
 - `python3 tools/junta.py tira.jpg 800 a.png b.png` para verlas juntas.
@@ -212,6 +215,8 @@ La máquina: `fortuna.py prueba todo 12 620`, `fotos 16 2000`, `icono 24`, `piez
 - **1 ene 2027, versión 17.** La caja se conserva de un día para otro y se devuelve lo perdido.
 
 - **1 ene, versión 18.** Sin dueño, el juego del 2 de enero.
+
+- **2 ene, versión 19.** La estrella de la nota no respondía: la tapaba la barra de arriba (`#top`), que ahora en la portada deja pasar los toques.
 
 ## Pendiente y sin comprobar
 
